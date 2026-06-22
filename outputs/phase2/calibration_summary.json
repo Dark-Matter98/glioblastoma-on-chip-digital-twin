@@ -1,0 +1,38 @@
+{
+  "rho": {
+    "coverage_90": 0.92,
+    "mean_shrinkage": 0.25375000000000003,
+    "mean_abs_rel_bias": 0.20155341551040373,
+    "max_rhat": 1.01,
+    "min_ess_bulk": 678.0,
+    "mean_ess_bulk": 1046.7
+  },
+  "phi": {
+    "coverage_90": 0.72,
+    "mean_shrinkage": 0.6820000000000002,
+    "mean_abs_rel_bias": 0.8071167169830311,
+    "max_rhat": 1.01,
+    "min_ess_bulk": 581.0,
+    "mean_ess_bulk": 921.75
+  },
+  "xi": {
+    "coverage_90": 0.81,
+    "mean_shrinkage": 0.43640666666666666,
+    "mean_abs_rel_bias": 0.42632921747660674,
+    "max_rhat": 1.01,
+    "min_ess_bulk": 718.0,
+    "mean_ess_bulk": 1016.96
+  },
+  "k21": {
+    "coverage_90": 0.75,
+    "mean_shrinkage": 0.6779999999999998,
+    "mean_abs_rel_bias": 0.7616592426866735,
+    "max_rhat": 1.01,
+    "min_ess_bulk": 536.0,
+    "mean_ess_bulk": 922.35
+  },
+  "n_patients": 100,
+  "mean_time_sec": 110.22802788734435,
+  "total_time_min": 183.73290839592616,
+  "timestamp": "2026-03-03T23:41:55.217539"
+}

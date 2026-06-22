@@ -1,0 +1,6 @@
+# Python 3.11 recommended
+numpy>=1.24
+scipy>=1.10
+pymc>=5.10
+arviz>=0.17
+matplotlib>=3.7

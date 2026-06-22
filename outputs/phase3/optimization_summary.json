@@ -1,0 +1,30 @@
+{
+  "n_patients": 100,
+  "alpha": 0.1,
+  "tie_mean": {
+    "no_treatment": 20.527573333333336,
+    "soc": 26.454916666666673,
+    "optimized": 26.01258,
+    "delta_opt_vs_soc": -0.44233666666666666,
+    "delta_std": 0.6446243703722172
+  },
+  "tie_cvar10": {
+    "no_treatment": 16.188766666666666,
+    "soc": 18.997233333333334,
+    "optimized": 18.9594,
+    "delta_opt_vs_soc": -0.037833333333332636
+  },
+  "dose_usage": {
+    "mean_total": 41.43562314243851,
+    "std_total": 6.981928865709841,
+    "patients_under_budget": 100,
+    "mean_savings": 18.5643768575615
+  },
+  "no_escape_fraction": {
+    "no_treatment": 0.07416666666666666,
+    "soc": 0.35403333333333337,
+    "optimized": 0.3229333333333333
+  },
+  "mean_time_sec": 426.20978420734406,
+  "total_time_min": 710.3605395595233
+}
