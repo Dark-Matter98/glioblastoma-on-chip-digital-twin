@@ -34,9 +34,14 @@ src/                         Python source
   *_figures.py, tier_A_figures.py, make_prior_table_and_fig.py, sanity_check.py
                              Figure/table generation and checks
 outputs/                     Reference aggregate results (per-case .npz/figures are regenerated)
+  cohort_preview.json
   phase2/calibration_summary.json
+  phase2/tie_prediction_check.json
   phase3/optimization_summary.json
   phase3b/repolarization_summary.json
+dt_backend.py                FastAPI backend: portal server, new-case REST pipeline, LLM proxy
+dt_portal.html               Single-page decision-support portal (dashboard, new-case flow, reports, chat)
+docs/                        Portal screenshots
 requirements.txt
 LICENSE                      MIT
 ```
@@ -70,6 +75,38 @@ Approximate wall-clock on a desktop workstation (Intel i9-13900HX):
 The committed `*_summary.json` files under `outputs/` are reference values to check a fresh
 run against (e.g. 31% mean dose saving; +37% repolarization efficiency; per-parameter
 interval coverage).
+
+## Interactive decision-support portal
+
+A local research portal wraps the pipeline in a FastAPI backend (`dt_backend.py`) serving a
+single-page dashboard (`dt_portal.html`):
+
+- **Cohort dashboard** — calibration diagnostics (interval coverage, shrinkage, R-hat, ESS)
+  and optimization results for the reference cohort, read from the committed
+  `outputs/*_summary.json` files.
+- **New-case pipeline** — submit six observations (tumor count and M2/M1 ratio at days
+  0/2/5); the backend runs MCMC calibration → CVaR dose optimization → repolarization
+  analysis as a background job with progress polling (~2–4 min per case at the lighter
+  interactive MCMC settings).
+- **Structured case reports and AI assistant** — generates case reports and answers
+  natural-language questions grounded in the simulation results through a pluggable LLM
+  endpoint: a local [Ollama](https://ollama.com) model (no data leaves the machine) or any
+  OpenAI-compatible chat API. Endpoint, model, and key are supplied via the
+  `TAMUS_AI_CHAT_API_URL` / `TAMUS_AI_CHAT_MODEL` / `TAMUS_AI_CHAT_API_KEY` environment
+  variables or the in-app settings panel; no credentials are stored in the repository.
+
+```bash
+pip install -r requirements.txt
+python dt_backend.py
+# open http://localhost:8000
+```
+
+> **Note.** The portal is a local research prototype (no authentication, permissive CORS);
+> run it on localhost only.
+
+| Dashboard | AI assistant | Case report |
+|---|---|---|
+| ![Portal dashboard](docs/portal_overview.png) | ![AI assistant](docs/chatbot.png) | ![Case report](docs/report_example.png) |
 
 ## Data availability
 

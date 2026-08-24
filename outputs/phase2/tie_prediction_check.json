@@ -1,0 +1,16 @@
+{
+  "no_treatment": {
+    "coverage_90_hdi": 91.0,
+    "mean_hdi_width_days": 8.177,
+    "mean_bias_days": -0.4978599999999993,
+    "n_patients": 100,
+    "status": "PASS"
+  },
+  "n_posterior_draws": 300,
+  "hdi_prob": 0.9,
+  "soc_treatment": {
+    "coverage_90_hdi": 95.0,
+    "mean_hdi_width_days": 13.096999999999998,
+    "n_patients": 100
+  }
+}

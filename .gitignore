@@ -15,3 +15,6 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+
+# Portal screenshots are tracked despite *.png rule
+!docs/*.png

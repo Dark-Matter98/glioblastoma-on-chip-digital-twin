@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tumor-on-Chip Digital Twin &mdash; Clinical Intelligence Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════════════
+   CSS — Scientific Portal Theme
+   ═══════════════════════════════════════════════════════════ */
+:root {
+  --bg:        #f7f8fb;
+  --surface:   #ffffff;
+  --surface2:  #f0f2f8;
+  --border:    #dde1ec;
+  --border2:   #c8cedf;
+  --accent:    #1a56db;
+  --accent2:   #2563eb;
+  --accent-bg: #eff4ff;
+  --tamu:      #500000;
+  --tamu-light:#6b1515;
+  --green:     #059669;
+  --green-bg:  #ecfdf5;
+  --amber:     #d97706;
+  --amber-bg:  #fffbeb;
+  --red:       #dc2626;
+  --red-bg:    #fef2f2;
+  --text:      #1e293b;
+  --text2:     #475569;
+  --text3:     #94a3b8;
+  --mono:      'JetBrains Mono', 'Consolas', monospace;
+  --sans:      'Inter', -apple-system, 'Segoe UI', sans-serif;
+  --radius:    8px;
+  --shadow:    0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-lg: 0 4px 12px rgba(0,0,0,.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; min-height: 100vh; line-height: 1.6; }
+
+/* ── Top Header ── */
+.header {
+  background: linear-gradient(135deg, var(--tamu) 0%, var(--tamu-light) 100%);
+  color: white; padding: 0 32px; height: 64px;
+  display: flex; align-items: center; gap: 16px;
+  box-shadow: 0 2px 8px rgba(80,0,0,.18);
+  position: sticky; top: 0; z-index: 200;
+}
+.header .logo { display: flex; align-items: center; gap: 10px; }
+.header .logo svg { width: 28px; height: 28px; fill: white; }
+.header .logo-text { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
+.header .logo-sub { font-size: 11px; opacity: 0.75; font-weight: 400; margin-left: 2px; }
+.header .spacer { flex: 1; }
+.header .status-pill {
+  font-size: 11px; padding: 4px 12px; border-radius: 20px;
+  background: rgba(255,255,255,.15); display: flex; align-items: center; gap: 6px;
+}
+.header .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
+
+/* ── Nav Tabs ── */
+.nav-bar {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 0 32px; display: flex; gap: 0;
+  position: sticky; top: 64px; z-index: 190;
+}
+.nav-tab {
+  padding: 14px 24px; font-size: 13px; font-weight: 500; color: var(--text2);
+  cursor: pointer; border: none; background: none; font-family: var(--sans);
+  border-bottom: 2px solid transparent; transition: all .2s;
+  display: flex; align-items: center; gap: 8px;
+}
+.nav-tab:hover { color: var(--text); background: var(--surface2); }
+.nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.nav-tab .tab-icon { font-size: 16px; }
+
+/* ── Main Container ── */
+.main { max-width: 1200px; margin: 0 auto; padding: 28px 32px 60px; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* ── Cards ── */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px; margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+.card-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 16px; padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.card-header h3 { font-size: 15px; font-weight: 600; }
+.card-header .badge {
+  font-size: 10px; font-weight: 600; padding: 2px 8px;
+  border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.badge-blue { background: var(--accent-bg); color: var(--accent); }
+.badge-green { background: var(--green-bg); color: var(--green); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); }
+.badge-red { background: var(--red-bg); color: var(--red); }
+
+/* ── Stats Grid ── */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 20px;
+  box-shadow: var(--shadow);
+}
+.stat-label { font-size: 11px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.stat-value { font-size: 24px; font-weight: 700; color: var(--text); font-family: var(--mono); }
+.stat-sub { font-size: 11px; color: var(--text2); margin-top: 4px; }
+.stat-card.highlight { border-left: 3px solid var(--accent); }
+.stat-card.green-hl { border-left: 3px solid var(--green); }
+.stat-card.amber-hl { border-left: 3px solid var(--amber); }
+
+/* ── Chat Interface ── */
+.chat-container { display: flex; flex-direction: column; height: calc(100vh - 240px); min-height: 500px; }
+.chat-messages {
+  flex: 1; overflow-y: auto; padding: 20px 0;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.chat-msg {
+  display: flex; gap: 12px; max-width: 85%;
+  animation: fadeIn .3s ease;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.chat-msg.user { align-self: flex-end; flex-direction: row-reverse; }
+.chat-msg .avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0; font-weight: 600;
+}
+.chat-msg.assistant .avatar { background: var(--accent-bg); color: var(--accent); }
+.chat-msg.user .avatar { background: var(--tamu); color: white; }
+.chat-msg .bubble {
+  padding: 14px 18px; border-radius: 12px;
+  font-size: 13.5px; line-height: 1.7;
+}
+.chat-msg.assistant .bubble {
+  background: var(--surface); border: 1px solid var(--border);
+  border-top-left-radius: 4px;
+}
+.chat-msg.user .bubble {
+  background: var(--accent); color: white;
+  border-top-right-radius: 4px;
+}
+.chat-msg .bubble h1,.chat-msg .bubble h2,.chat-msg .bubble h3 { margin: 12px 0 6px; font-size: 14px; }
+.chat-msg .bubble p { margin: 6px 0; }
+.chat-msg .bubble ul,.chat-msg .bubble ol { margin: 6px 0 6px 20px; }
+.chat-msg .bubble code {
+  font-family: var(--mono); font-size: 12px;
+  background: var(--surface2); padding: 1px 5px; border-radius: 3px;
+}
+.chat-msg .bubble pre {
+  background: #1e293b; color: #e2e8f0; padding: 14px;
+  border-radius: 6px; overflow-x: auto; margin: 8px 0;
+  font-family: var(--mono); font-size: 12px; line-height: 1.5;
+}
+.chat-msg .bubble pre code { background: none; padding: 0; color: inherit; }
+.chat-msg .bubble table { border-collapse: collapse; margin: 8px 0; width: 100%; font-size: 12.5px; }
+.chat-msg .bubble th, .chat-msg .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+.chat-msg .bubble th { background: var(--surface2); font-weight: 600; }
+.chat-msg .bubble strong { font-weight: 600; }
+
+.chat-input-area {
+  display: flex; gap: 10px; padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.chat-input {
+  flex: 1; padding: 12px 16px; border: 1px solid var(--border2);
+  border-radius: 10px; font-size: 13.5px; font-family: var(--sans);
+  background: var(--surface); color: var(--text);
+  outline: none; resize: none; min-height: 46px; max-height: 120px;
+  transition: border-color .2s;
+}
+.chat-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(26,86,219,.1); }
+.chat-input::placeholder { color: var(--text3); }
+.send-btn {
+  padding: 0 20px; border: none; border-radius: 10px;
+  background: var(--accent); color: white; font-weight: 600;
+  font-size: 13px; cursor: pointer; font-family: var(--sans);
+  display: flex; align-items: center; gap: 6px;
+  transition: background .2s;
+}
+.send-btn:hover { background: var(--accent2); }
+.send-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ── Quick Actions ── */
+.quick-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.quick-btn {
+  padding: 7px 14px; border: 1px solid var(--border);
+  border-radius: 20px; font-size: 12px; color: var(--text2);
+  cursor: pointer; background: var(--surface); font-family: var(--sans);
+  transition: all .2s;
+}
+.quick-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+
+/* ── Report Section ── */
+.report-options { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.report-option {
+  border: 2px solid var(--border); border-radius: var(--radius);
+  padding: 20px; cursor: pointer; transition: all .2s;
+  background: var(--surface);
+}
+.report-option:hover { border-color: var(--accent); }
+.report-option.selected { border-color: var(--accent); background: var(--accent-bg); }
+.report-option h4 { font-size: 14px; margin-bottom: 6px; }
+.report-option p { font-size: 12px; color: var(--text2); }
+
+.patient-select {
+  width: 100%; padding: 10px 14px; border: 1px solid var(--border2);
+  border-radius: var(--radius); font-size: 13px; font-family: var(--sans);
+  background: var(--surface); color: var(--text); outline: none;
+}
+.patient-select:focus { border-color: var(--accent); }
+
+.generate-btn {
+  padding: 12px 28px; border: none; border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--tamu), var(--tamu-light));
+  color: white; font-weight: 600; font-size: 14px; cursor: pointer;
+  font-family: var(--sans); transition: opacity .2s;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.generate-btn:hover { opacity: .9; }
+.generate-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.report-output {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 32px; margin-top: 20px;
+  box-shadow: var(--shadow-lg); min-height: 200px;
+  font-size: 13.5px; line-height: 1.75;
+}
+.report-output h1 { font-size: 20px; color: var(--tamu); margin-bottom: 4px; }
+.report-output h2 { font-size: 16px; color: var(--text); margin: 20px 0 8px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+.report-output h3 { font-size: 14px; color: var(--text); margin: 14px 0 6px; }
+.report-output table { border-collapse: collapse; margin: 10px 0; width: 100%; font-size: 12.5px; }
+.report-output th, .report-output td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+.report-output th { background: var(--surface2); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; }
+.report-output ul, .report-output ol { margin: 8px 0 8px 24px; }
+.report-output code { font-family: var(--mono); font-size: 12px; background: var(--surface2); padding: 1px 5px; border-radius: 3px; }
+.report-output pre { background: #1e293b; color: #e2e8f0; padding: 14px; border-radius: 6px; overflow-x: auto; margin: 10px 0; font-family: var(--mono); font-size: 12px; }
+.report-output pre code { background: none; padding: 0; color: inherit; }
+.report-output strong { font-weight: 600; }
+.report-output .report-header { text-align: center; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 2px solid var(--tamu); }
+.report-output .report-header .institution { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; }
+
+/* ── Knowledge Base ── */
+.kb-grid { display: grid; grid-template-columns: 260px 1fr; gap: 24px; min-height: calc(100vh - 240px); }
+.kb-sidebar { display: flex; flex-direction: column; gap: 4px; }
+.kb-topic {
+  padding: 10px 16px; border-radius: var(--radius);
+  font-size: 13px; cursor: pointer; border: none;
+  background: none; text-align: left; font-family: var(--sans);
+  color: var(--text2); transition: all .15s;
+  display: flex; align-items: center; gap: 10px;
+}
+.kb-topic:hover { background: var(--surface2); color: var(--text); }
+.kb-topic.active { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+.kb-topic .topic-icon { font-size: 16px; width: 20px; text-align: center; }
+.kb-content {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 32px;
+  box-shadow: var(--shadow); overflow-y: auto;
+  font-size: 13.5px; line-height: 1.75;
+}
+.kb-content h2 { font-size: 18px; color: var(--tamu); margin-bottom: 16px; }
+.kb-content h3 { font-size: 14px; margin: 18px 0 8px; color: var(--text); }
+.kb-content p { margin: 8px 0; color: var(--text2); }
+.kb-content .eq {
+  background: var(--surface2); padding: 14px 20px; border-radius: 6px;
+  font-family: var(--mono); font-size: 13px; margin: 12px 0;
+  border-left: 3px solid var(--accent); overflow-x: auto;
+}
+.kb-content table { border-collapse: collapse; margin: 12px 0; width: 100%; font-size: 12.5px; }
+.kb-content th, .kb-content td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+.kb-content th { background: var(--surface2); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .3px; }
+.kb-content .callout {
+  padding: 14px 18px; border-radius: 6px; margin: 14px 0;
+  font-size: 12.5px;
+}
+.callout-blue { background: var(--accent-bg); border-left: 3px solid var(--accent); }
+.callout-green { background: var(--green-bg); border-left: 3px solid var(--green); }
+.callout-amber { background: var(--amber-bg); border-left: 3px solid var(--amber); }
+
+/* ── Loading spinner ── */
+.spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.typing-indicator { display: flex; gap: 4px; padding: 8px 0; }
+.typing-indicator span { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); animation: bounce 1.4s infinite; }
+.typing-indicator span:nth-child(2) { animation-delay: .2s; }
+.typing-indicator span:nth-child(3) { animation-delay: .4s; }
+@keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+
+/* ── Print styles for report ── */
+@media print {
+  .header, .nav-bar, .chat-input-area, .quick-actions, .report-options,
+  .generate-btn, .patient-select, label { display: none !important; }
+  .report-output { border: none; box-shadow: none; padding: 0; }
+  body { background: white; }
+}
+
+/* ── New Patient Section ── */
+.np-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.np-obs-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.np-obs-table th {
+  text-align: center; font-size: 11px; color: var(--text3);
+  font-weight: 600; padding: 8px 12px; text-transform: uppercase;
+  letter-spacing: 0.5px; background: var(--surface2);
+  border: 1px solid var(--border);
+}
+.np-obs-table td { padding: 6px 8px; border: 1px solid var(--border); text-align: center; }
+.np-obs-table td.day-label {
+  font-weight: 600; font-size: 12px; color: var(--text2);
+  background: var(--surface2); width: 90px;
+}
+.np-obs-table input {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+  border-radius: 6px; font-size: 13px; font-family: var(--mono);
+  background: var(--surface); color: var(--text); text-align: center;
+  outline: none; transition: border-color .2s;
+}
+.np-obs-table input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(26,86,219,.1); }
+.np-obs-table input::placeholder { color: var(--text3); font-family: var(--sans); font-size: 11px; }
+
+.np-progress {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px; margin-top: 20px;
+  box-shadow: var(--shadow);
+}
+.np-progress-bar-wrap {
+  width: 100%; height: 8px; background: var(--surface2);
+  border-radius: 4px; overflow: hidden; margin: 12px 0;
+}
+.np-progress-bar {
+  height: 100%; background: linear-gradient(90deg, var(--accent), var(--green));
+  border-radius: 4px; transition: width .5s ease;
+  width: 0%;
+}
+.np-status-text { font-size: 13px; color: var(--text2); }
+.np-status-step { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+.np-results {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px; margin-top: 20px;
+  box-shadow: var(--shadow-lg);
+}
+.np-results h3 { font-size: 16px; margin-bottom: 16px; color: var(--tamu); }
+
+.np-results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.np-result-card {
+  padding: 14px 16px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--surface2);
+}
+.np-result-card .label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+.np-result-card .value { font-size: 20px; font-weight: 700; font-family: var(--mono); }
+.np-result-card .sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.np-result-card.tier-aggressive { border-left: 3px solid var(--red); }
+.np-result-card.tier-moderate { border-left: 3px solid var(--amber); }
+.np-result-card.tier-indolent { border-left: 3px solid var(--green); }
+
+.np-dose-bars { display: flex; gap: 8px; align-items: flex-end; height: 120px; margin: 16px 0; }
+.np-dose-bar {
+  flex: 1; background: linear-gradient(to top, var(--accent), var(--accent2));
+  border-radius: 4px 4px 0 0; position: relative; min-height: 4px;
+  transition: height .5s ease;
+}
+.np-dose-bar .dose-val {
+  position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+  font-size: 11px; font-weight: 600; font-family: var(--mono); color: var(--text);
+  white-space: nowrap;
+}
+.np-dose-bar .dose-week {
+  position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%);
+  font-size: 10px; color: var(--text3);
+}
+
+.np-query-btn {
+  padding: 10px 20px; border: 1px solid var(--accent); border-radius: var(--radius);
+  background: var(--accent-bg); color: var(--accent); font-weight: 600;
+  font-size: 13px; cursor: pointer; font-family: var(--sans);
+  transition: all .2s; margin-top: 16px;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.np-query-btn:hover { background: var(--accent); color: white; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .header { padding: 0 16px; }
+  .nav-bar { padding: 0 16px; overflow-x: auto; }
+  .main { padding: 16px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .report-options { grid-template-columns: 1fr; }
+  .kb-grid { grid-template-columns: 1fr; }
+  .chat-msg { max-width: 95%; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ HEADER ═══════════════════════ -->
+<header class="header">
+  <div class="logo">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+    <div>
+      <span class="logo-text">Tumor-on-Chip Digital Twin</span>
+      <span class="logo-sub">&mdash; Clinical Intelligence Portal</span>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <div class="status-pill" id="llm-status-pill">
+    <span class="status-dot" id="llm-status-dot"></span>
+    <span id="llm-status-text">Model Active &middot; 100 Patients</span>
+  </div>
+  <button onclick="openSettings()" style="background:none;border:none;color:white;cursor:pointer;font-size:20px;padding:4px 8px;opacity:0.8;transition:opacity .2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'" title="LLM Settings">&#9881;</button>
+</header>
+
+<!-- ═══════════════════════ SETTINGS MODAL ═══════════════════════ -->
+<div id="settings-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:999;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;">
+  <div style="background:var(--surface);border-radius:12px;width:520px;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;">
+    <div style="background:var(--tamu);color:white;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;">
+      <h3 style="font-size:15px;font-weight:600;">LLM Provider Settings</h3>
+      <button onclick="closeSettings()" style="background:none;border:none;color:white;font-size:20px;cursor:pointer;">&times;</button>
+    </div>
+    <div style="padding:24px;">
+      <div style="margin-bottom:16px;">
+        <label style="font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px;">Provider</label>
+        <select id="cfg-provider" onchange="onProviderChange()" style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:var(--sans);font-size:13px;">
+          <option value="tamu">TAMU AI Chat</option>
+          <option value="openai">OpenAI</option>
+          <option value="ollama">Ollama (Local)</option>
+          <option value="custom">Custom OpenAI-compatible</option>
+        </select>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px;">API URL</label>
+        <input id="cfg-url" type="text" style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:var(--mono);font-size:12px;" />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px;">API Key</label>
+        <input id="cfg-key" type="password" style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:var(--mono);font-size:12px;" />
+      </div>
+      <div style="margin-bottom:20px;">
+        <label style="font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px;">Model</label>
+        <input id="cfg-model" type="text" style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:var(--mono);font-size:12px;" />
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button onclick="testLLM()" style="flex:1;padding:10px;border:1px solid var(--accent);border-radius:6px;background:white;color:var(--accent);font-weight:600;cursor:pointer;font-family:var(--sans);font-size:13px;">Test Connection</button>
+        <button onclick="saveSettings()" style="flex:1;padding:10px;border:none;border-radius:6px;background:var(--accent);color:white;font-weight:600;cursor:pointer;font-family:var(--sans);font-size:13px;">Save Settings</button>
+      </div>
+      <div id="cfg-status" style="margin-top:12px;font-size:12px;padding:8px 12px;border-radius:6px;display:none;"></div>
+      <div style="margin-top:16px;padding:12px;background:var(--surface2);border-radius:6px;font-size:11px;color:var(--text2);">
+        <strong>Note:</strong> LLM calls are proxied through the backend server. If TAMU AI is not responding, try switching to OpenAI or a local Ollama instance. Settings are saved for this session only.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ NAV ═══════════════════════ -->
+<nav class="nav-bar">
+  <button class="nav-tab active" data-tab="dashboard" onclick="switchTab('dashboard')">
+    <span class="tab-icon">&#9632;</span> Dashboard
+  </button>
+  <button class="nav-tab" data-tab="newpatient" onclick="switchTab('newpatient')">
+    <span class="tab-icon">&#10010;</span> New Patient
+  </button>
+  <button class="nav-tab" data-tab="query" onclick="switchTab('query')">
+    <span class="tab-icon">&#9881;</span> Query Engine
+  </button>
+  <button class="nav-tab" data-tab="report" onclick="switchTab('report')">
+    <span class="tab-icon">&#9998;</span> Report Generator
+  </button>
+  <button class="nav-tab" data-tab="kb" onclick="switchTab('kb')">
+    <span class="tab-icon">&#9733;</span> Knowledge Base
+  </button>
+</nav>
+
+<!-- ═══════════════════════ MAIN CONTENT ═══════════════════════ -->
+<div class="main">
+
+<!-- ──────────── DASHBOARD ──────────── -->
+<div id="sec-dashboard" class="section active">
+  <h2 style="font-size:20px;margin-bottom:4px;">Digital Twin Overview</h2>
+  <p style="color:var(--text2);font-size:13px;margin-bottom:20px;">3-ODE Tumor&ndash;Macrophage Model &middot; Bayesian MCMC Calibration &middot; CVaR Risk-Aware Optimization</p>
+
+  <div class="stats-grid">
+    <div class="stat-card highlight">
+      <div class="stat-label">Cohort Size</div>
+      <div class="stat-value">100</div>
+      <div class="stat-sub">Synthetic patients</div>
+    </div>
+    <div class="stat-card green-hl">
+      <div class="stat-label">TIE Coverage (90% HDI)</div>
+      <div class="stat-value">91%</div>
+      <div class="stat-sub">No-treatment prediction &middot; PASS</div>
+    </div>
+    <div class="stat-card green-hl">
+      <div class="stat-label">Mean Dose Savings</div>
+      <div class="stat-value">31%</div>
+      <div class="stat-sub">18.6 &mu;g/mL saved vs 60 budget</div>
+    </div>
+    <div class="stat-card amber-hl">
+      <div class="stat-label">Repolarization Efficiency</div>
+      <div class="stat-value">+37%</div>
+      <div class="stat-sub">Optimized vs SOC schedule</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <div class="card">
+      <div class="card-header">
+        <h3>Calibration Summary</h3>
+        <span class="badge badge-blue">Phase 2</span>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+        <thead>
+          <tr style="background:var(--surface2);">
+            <th style="padding:8px 12px;text-align:left;border:1px solid var(--border);font-size:11px;text-transform:uppercase;">Parameter</th>
+            <th style="padding:8px 12px;text-align:center;border:1px solid var(--border);font-size:11px;">Coverage (90%)</th>
+            <th style="padding:8px 12px;text-align:center;border:1px solid var(--border);font-size:11px;">Shrinkage</th>
+            <th style="padding:8px 12px;text-align:center;border:1px solid var(--border);font-size:11px;">Max R&#770;</th>
+            <th style="padding:8px 12px;text-align:center;border:1px solid var(--border);font-size:11px;">Min ESS</th>
+            <th style="padding:8px 12px;text-align:center;border:1px solid var(--border);font-size:11px;">Tier</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:8px 12px;border:1px solid var(--border);font-family:var(--mono);font-weight:600;">&rho;</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);color:var(--green);font-weight:600;">92%</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);">0.25</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);">1.01</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);">678</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);"><span class="badge badge-green">Well-identified</span></td>
+          </tr>
+          <tr>
+            <td style="padding:8px 12px;border:1px solid var(--border);font-family:var(--mono);font-weight:600;">&phi;</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);color:var(--amber);font-weight:600;">72%</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);">0.68</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);">1.01</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);">581</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);"><span class="badge badge-amber">Weakly identified</span></td>
+          </tr>
+          <tr>
+            <td style="padding:8px 12px;border:1px solid var(--border);font-family:var(--mono);font-weight:600;">&xi;</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);color:var(--green);font-weight:600;">81%</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);">0.44</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);">1.01</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);">718</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);"><span class="badge badge-blue">Moderate</span></td>
+          </tr>
+          <tr>
+            <td style="padding:8px 12px;border:1px solid var(--border);font-family:var(--mono);font-weight:600;">k&#8322;&#8321;</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);color:var(--amber);font-weight:600;">75%</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);">0.68</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);">1.01</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);">536</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);"><span class="badge badge-amber">Weakly identified</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>Optimization Results</h3>
+        <span class="badge badge-green">Phase 3</span>
+      </div>
+      <div id="plot-tie-comparison" style="width:100%;height:280px;"></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <div class="card">
+      <div class="card-header">
+        <h3>TIE Prediction Validation</h3>
+        <span class="badge badge-green">Gate Check</span>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+        <thead>
+          <tr style="background:var(--surface2);">
+            <th style="padding:8px 12px;text-align:left;border:1px solid var(--border);font-size:11px;text-transform:uppercase;">Condition</th>
+            <th style="padding:8px 12px;text-align:center;border:1px solid var(--border);font-size:11px;">Coverage (90% HDI)</th>
+            <th style="padding:8px 12px;text-align:center;border:1px solid var(--border);font-size:11px;">HDI Width (days)</th>
+            <th style="padding:8px 12px;text-align:center;border:1px solid var(--border);font-size:11px;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:8px 12px;border:1px solid var(--border);">No Treatment</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);font-weight:600;">91%</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);">8.2 days</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);color:var(--green);font-weight:700;">PASS</td>
+          </tr>
+          <tr>
+            <td style="padding:8px 12px;border:1px solid var(--border);">SOC Treatment</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);font-weight:600;">95%</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);">13.1 days</td>
+            <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);color:var(--green);font-weight:700;">PASS</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:14px;padding:12px 16px;background:var(--green-bg);border-radius:6px;font-size:12px;color:var(--green);border-left:3px solid var(--green);">
+        Posterior predictive TIE coverage meets the &ge;90% threshold for both treatment conditions. The digital twin is validated for downstream dose optimization.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>Repolarization Analysis</h3>
+        <span class="badge badge-amber">Phase 3b</span>
+      </div>
+      <div id="plot-repol" style="width:100%;height:260px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ──────────── NEW PATIENT ──────────── -->
+<div id="sec-newpatient" class="section">
+  <h2 style="font-size:20px;margin-bottom:4px;">New Patient Analysis</h2>
+  <p style="color:var(--text2);font-size:13px;margin-bottom:20px;">Enter patient observations, then run the full digital twin pipeline: Bayesian calibration &rarr; CVaR dose optimization &rarr; repolarization analysis. Results feed directly into the Query Engine.</p>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>Patient Observations</h3>
+      <span class="badge badge-blue">Input</span>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <label style="font-size:12px;color:var(--text2);font-weight:600;margin-bottom:6px;display:block;">Patient Label</label>
+      <input type="text" id="np-label" value="" placeholder="e.g. Patient 101, Sample A3..."
+        style="width:300px;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:var(--sans);background:var(--surface);color:var(--text);outline:none;">
+    </div>
+
+    <div class="np-form-grid">
+      <div>
+        <h4 style="font-size:13px;margin-bottom:10px;color:var(--text);">Tumor Count &mdash; T(t)</h4>
+        <table class="np-obs-table">
+          <thead><tr><th>Day</th><th>Tumor Count (cells)</th></tr></thead>
+          <tbody>
+            <tr><td class="day-label">Day 0</td><td><input type="number" id="np-T0" placeholder="e.g. 2500" step="any" min="0"></td></tr>
+            <tr><td class="day-label">Day 2</td><td><input type="number" id="np-T2" placeholder="e.g. 5000" step="any" min="0"></td></tr>
+            <tr><td class="day-label">Day 5</td><td><input type="number" id="np-T5" placeholder="e.g. 12000" step="any" min="0"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h4 style="font-size:13px;margin-bottom:10px;color:var(--text);">M2/M1 Ratio &mdash; R(t)</h4>
+        <table class="np-obs-table">
+          <thead><tr><th>Day</th><th>M2/M1 Ratio</th></tr></thead>
+          <tbody>
+            <tr><td class="day-label">Day 0</td><td><input type="number" id="np-R0" placeholder="e.g. 1.0" step="any" min="0"></td></tr>
+            <tr><td class="day-label">Day 2</td><td><input type="number" id="np-R2" placeholder="e.g. 2.0" step="any" min="0"></td></tr>
+            <tr><td class="day-label">Day 5</td><td><input type="number" id="np-R5" placeholder="e.g. 2.5" step="any" min="0"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;padding:12px 16px;background:var(--accent-bg);border-radius:6px;border-left:3px solid var(--accent);font-size:12px;color:var(--text2);">
+      <strong>Observation protocol:</strong> Measure tumor cell count T(t) and macrophage ratio R(t) = M2/M1 at days 0, 2, and 5 post-seeding on the tumor-on-chip platform. Noise model: log-normal with &sigma; = 0.15 (~15% CV).
+    </div>
+
+    <details style="margin-top:14px;">
+      <summary style="font-size:12px;color:var(--text3);cursor:pointer;user-select:none;">Advanced MCMC Settings</summary>
+      <div style="display:flex;gap:16px;margin-top:10px;">
+        <div>
+          <label style="font-size:11px;color:var(--text3);">Tuning Steps</label>
+          <input type="number" id="np-tune" value="1000" min="500" max="8000" step="500"
+            style="width:100px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:12px;font-family:var(--mono);background:var(--surface);color:var(--text);outline:none;">
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text3);">Posterior Draws</label>
+          <input type="number" id="np-draws" value="1000" min="500" max="8000" step="500"
+            style="width:100px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:12px;font-family:var(--mono);background:var(--surface);color:var(--text);outline:none;">
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text3);">Chains</label>
+          <input type="number" id="np-chains" value="2" min="2" max="8" step="1"
+            style="width:70px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:12px;font-family:var(--mono);background:var(--surface);color:var(--text);outline:none;">
+        </div>
+      </div>
+      <p style="font-size:11px;color:var(--text3);margin-top:6px;">Defaults: 1000/1000/2 (~1 min). For higher fidelity: 2000/2000/4 (~3 min). Full cohort used 4000/4000/4.</p>
+    </details>
+
+    <div style="margin-top:20px;display:flex;gap:12px;align-items:center;">
+      <button class="generate-btn" id="np-run-btn" onclick="submitNewPatient()">
+        <span>&#9654;</span> Run Digital Twin Pipeline
+      </button>
+      <button class="btn btn-secondary btn-sm" onclick="fillExamplePatient()" style="font-size:12px;">
+        Fill Example Patient
+      </button>
+    </div>
+  </div>
+
+  <!-- Progress Panel -->
+  <div class="np-progress" id="np-progress" style="display:none;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+      <div class="spinner" id="np-spinner"></div>
+      <strong class="np-status-text" id="np-status-text">Starting pipeline...</strong>
+    </div>
+    <div class="np-progress-bar-wrap">
+      <div class="np-progress-bar" id="np-progress-bar"></div>
+    </div>
+    <div class="np-status-step" id="np-status-step">Queued...</div>
+  </div>
+
+  <!-- Results Panel -->
+  <div class="np-results" id="np-results" style="display:none;">
+    <h3 id="np-results-title">Results</h3>
+
+    <div class="np-results-grid" id="np-results-grid"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px;">
+      <div>
+        <h4 style="font-size:13px;margin-bottom:12px;">Optimal Dose Schedule (6 weeks)</h4>
+        <div class="np-dose-bars" id="np-dose-bars"></div>
+        <div style="display:flex;gap:8px;margin-top:24px;">
+          <div style="flex:1;text-align:center;font-size:10px;color:var(--text3);">Wk 1</div>
+          <div style="flex:1;text-align:center;font-size:10px;color:var(--text3);">Wk 2</div>
+          <div style="flex:1;text-align:center;font-size:10px;color:var(--text3);">Wk 3</div>
+          <div style="flex:1;text-align:center;font-size:10px;color:var(--text3);">Wk 4</div>
+          <div style="flex:1;text-align:center;font-size:10px;color:var(--text3);">Wk 5</div>
+          <div style="flex:1;text-align:center;font-size:10px;color:var(--text3);">Wk 6</div>
+        </div>
+      </div>
+      <div>
+        <h4 style="font-size:13px;margin-bottom:12px;">TIE Comparison</h4>
+        <div id="np-tie-plot" style="width:100%;height:200px;"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;">
+      <h4 style="font-size:13px;margin-bottom:10px;">Posterior Parameter Estimates</h4>
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;" id="np-posterior-table">
+        <thead>
+          <tr style="background:var(--surface2);">
+            <th style="padding:8px 12px;text-align:left;border:1px solid var(--border);font-size:11px;text-transform:uppercase;">Parameter</th>
+            <th style="padding:8px 12px;text-align:center;border:1px solid var(--border);font-size:11px;">Mean</th>
+            <th style="padding:8px 12px;text-align:center;border:1px solid var(--border);font-size:11px;">Std</th>
+            <th style="padding:8px 12px;text-align:center;border:1px solid var(--border);font-size:11px;">90% HDI</th>
+          </tr>
+        </thead>
+        <tbody id="np-posterior-tbody"></tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
+      <button class="np-query-btn" onclick="queryNewPatient('risk')">
+        &#9881; Ask about risk profile &rarr; Query Engine
+      </button>
+      <button class="np-query-btn" onclick="queryNewPatient('dose')">
+        &#9881; Ask about dose rationale &rarr; Query Engine
+      </button>
+      <button class="np-query-btn" onclick="queryNewPatient('report')">
+        &#9998; Generate full report &rarr; Report Generator
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ──────────── QUERY ENGINE ──────────── -->
+<div id="sec-query" class="section">
+  <h2 style="font-size:20px;margin-bottom:4px;">Query the Digital Twin</h2>
+  <p style="color:var(--text2);font-size:13px;margin-bottom:16px;">Ask questions about calibration results, patient outcomes, optimization, and mechanistic insights. All answers are grounded in simulation data.</p>
+
+  <div class="quick-actions">
+    <button class="quick-btn" onclick="askQuick('What is the risk profile of Patient 0?')">Risk profile: Patient 0</button>
+    <button class="quick-btn" onclick="askQuick('Why is front-loading recommended for aggressive patients?')">Why front-loading?</button>
+    <button class="quick-btn" onclick="askQuick('How confident are we in phi and k21 estimates?')">Confidence in &phi; / k&#8322;&#8321;</button>
+    <button class="quick-btn" onclick="askQuick('Compare optimized vs SOC dosing across the cohort')">Optimized vs SOC</button>
+    <button class="quick-btn" onclick="askQuick('Which patients are most likely to escape despite treatment?')">Escape risk patients</button>
+    <button class="quick-btn" onclick="askQuick('Explain the 3-ODE tumor-macrophage model')">Explain the model</button>
+    <button class="quick-btn" onclick="askQuick('What does 37% repolarization efficiency gain mean mechanistically?')">Repolarization insight</button>
+  </div>
+
+  <div class="chat-container">
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-msg assistant">
+        <div class="avatar">DT</div>
+        <div class="bubble">
+          <strong>Digital Twin Intelligence Engine</strong><br>
+          I have access to the complete digital twin pipeline outputs for 100 synthetic patients, including Bayesian calibration posteriors, CVaR-optimized dose schedules, TIE predictions, and macrophage repolarization analysis. Ask me anything about the data, the model, or specific patients.
+        </div>
+      </div>
+    </div>
+    <div class="chat-input-area">
+      <textarea class="chat-input" id="chat-input" placeholder="Ask about calibration, optimization, patient risk, dose schedules..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendQuery();}"></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendQuery()">
+        Send &rarr;
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ──────────── REPORT GENERATOR ──────────── -->
+<div id="sec-report" class="section">
+  <h2 style="font-size:20px;margin-bottom:4px;">Clinical Report Generator</h2>
+  <p style="color:var(--text2);font-size:13px;margin-bottom:20px;">Generate structured clinical summaries for individual patients or the full cohort. Reports include risk classification, dose rationale, and prognosis narrative.</p>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>Report Configuration</h3>
+    </div>
+
+    <label style="margin-bottom:8px;display:block;font-size:12px;color:var(--text2);font-weight:600;">Select Report Type</label>
+    <div class="report-options" id="report-options">
+      <div class="report-option selected" data-type="patient" onclick="selectReportType(this)">
+        <h4>&#128100; Individual Patient Report</h4>
+        <p>Structured summary for a single patient: risk tier, dose rationale, posterior parameters, TIE prediction, and M2/M1 trajectory interpretation.</p>
+      </div>
+      <div class="report-option" data-type="cohort" onclick="selectReportType(this)">
+        <h4>&#128202; Cohort Summary Report</h4>
+        <p>Aggregate analysis of all 100 patients: population statistics, risk stratification distribution, calibration quality, and optimization outcomes.</p>
+      </div>
+      <div class="report-option" data-type="comparison" onclick="selectReportType(this)">
+        <h4>&#128260; Treatment Comparison</h4>
+        <p>Head-to-head comparison of no-treatment, standard-of-care, and CVaR-optimized schedules across key endpoints.</p>
+      </div>
+      <div class="report-option" data-type="mechanistic" onclick="selectReportType(this)">
+        <h4>&#128300; Mechanistic Interpretation</h4>
+        <p>Explains why front-loading works, repolarization dynamics, and the role of the M2/M1 axis in treatment response.</p>
+      </div>
+    </div>
+
+    <div id="patient-select-row" style="margin-bottom:16px;">
+      <label style="margin-bottom:6px;display:block;font-size:12px;color:var(--text2);font-weight:600;">Select Patient (0&ndash;99)</label>
+      <select class="patient-select" id="patient-id-select"></select>
+    </div>
+
+    <button class="generate-btn" id="generate-btn" onclick="generateReport()">
+      <span>&#9998;</span> Generate Report
+    </button>
+  </div>
+
+  <div class="report-output" id="report-output" style="display:none;"></div>
+</div>
+
+<!-- ──────────── KNOWLEDGE BASE ──────────── -->
+<div id="sec-kb" class="section">
+  <div class="kb-grid">
+    <div class="kb-sidebar" id="kb-sidebar"></div>
+    <div class="kb-content" id="kb-content"></div>
+  </div>
+</div>
+
+</div><!-- end .main -->
+
+<!-- ═══════════════════════════════════════════════════════════
+     JAVASCRIPT
+     ═══════════════════════════════════════════════════════════ -->
+<script>
+// ── LLM Config (routed through backend proxy) ──
+const LLM_PROXY_URL = "/api/llm/chat";
+const LLM_CONFIG_URL = "/api/llm/config";
+const LLM_TEST_URL = "/api/llm/test";
+
+// ── Embedded DT Data (from actual pipeline outputs) ──
+const DT_DATA = {
+  cohort: {
+    n_patients: 100,
+    sigma_noise: 0.15,
+    observation_times: [0, 2, 5],
+    observables: ["T(t)", "R(t) = M2/M1"],
+    initial_conditions: { T0: 2500, M1_0: 938, M2_0: 938 },
+    escape_threshold: 40000,
+    t_max: 42,
+  },
+  calibration: {
+    rho:  { coverage_90: 0.92, mean_shrinkage: 0.254, mean_abs_rel_bias: 0.202, max_rhat: 1.01, min_ess_bulk: 678, mean_ess_bulk: 1047, tier: "Well-identified" },
+    phi:  { coverage_90: 0.72, mean_shrinkage: 0.682, mean_abs_rel_bias: 0.807, max_rhat: 1.01, min_ess_bulk: 581, mean_ess_bulk: 922, tier: "Weakly identified" },
+    xi:   { coverage_90: 0.81, mean_shrinkage: 0.436, mean_abs_rel_bias: 0.426, max_rhat: 1.01, min_ess_bulk: 718, mean_ess_bulk: 1017, tier: "Moderately identified" },
+    k21:  { coverage_90: 0.75, mean_shrinkage: 0.678, mean_abs_rel_bias: 0.762, max_rhat: 1.01, min_ess_bulk: 536, mean_ess_bulk: 922, tier: "Weakly identified" },
+    n_patients: 100,
+    total_time_min: 183.73,
+    sampler: "DEMetropolisZ",
+    chains: 4, tuning: 4000, draws: 4000,
+  },
+  tie_prediction: {
+    no_treatment: { coverage_90_hdi: 91, mean_hdi_width_days: 8.177, mean_bias_days: -0.498, status: "PASS" },
+    soc_treatment: { coverage_90_hdi: 95, mean_hdi_width_days: 13.097 },
+    n_posterior_draws: 300,
+  },
+  optimization: {
+    alpha: 0.10,
+    tie_mean: { no_treatment: 20.53, soc: 26.45, optimized: 26.01, delta_opt_vs_soc: -0.44, delta_std: 0.64 },
+    tie_cvar10: { no_treatment: 16.19, soc: 19.00, optimized: 18.96, delta_opt_vs_soc: -0.04 },
+    dose_usage: { mean_total: 41.44, std_total: 6.98, mean_savings: 18.56 },
+    no_escape_fraction: { no_treatment: 0.074, soc: 0.354, optimized: 0.323 },
+  },
+  repolarization: {
+    cumulative_repol: { soc: { mean: 154244, std: 37545 }, optimized: { mean: 142927, std: 36083 } },
+    efficiency: { soc: { mean: 2571, std: 626 }, optimized: { mean: 3527, std: 1033 }, gain_pct: 37.21 },
+  },
+  model: {
+    name: "3-ODE Tumor-Macrophage Interaction Model",
+    states: ["T (tumor cells)", "M1 (anti-tumor macrophages)", "M2 (pro-tumor macrophages)"],
+    treatment: "R848 immunotherapy (M2 -> M1 repolarization)",
+    ode_system: `dT/dt  = rho*T*(1 - T/K) - phi*M1*T/(H + T)
+dM1/dt = s*T/(Ks + T) - k12*M1 + k21*M2 - delta*M1 + u(t)*eta*M2
+dM2/dt = s*xi*T/(Ks + T) + k12*M1 - k21*M2 - delta*M2 - u(t)*eta*M2`,
+    fixed_params: { K: 50000, H: 5000, s: 500, Ks: 10000, k12: 0.10, delta: 0.02, eta: 0.28 },
+    uncertain_params: {
+      rho: { prior: "TruncNorm(0.25, 0.12, [0.05, 0.55])", unit: "day^-1", desc: "tumor proliferation rate" },
+      phi: { prior: "TruncNorm(0.05, 0.025, [0.01, 0.15])", unit: "day^-1", desc: "M1-mediated tumor kill rate" },
+      xi:  { prior: "TruncNorm(4.0, 1.5, [1.5, 10.0])", unit: "dimensionless", desc: "M2/M1 recruitment bias" },
+      k21: { prior: "TruncNorm(0.02, 0.01, [0.001, 0.08])", unit: "day^-1", desc: "M2->M1 spontaneous switch rate" },
+    },
+    dose: { u_max: 10, D_max: 60, n_weeks: 6, unit: "ug/mL" },
+    QoI: "TIE = Time to Immune Escape = min{t : T(t) > 40,000 cells}, capped at 42 days",
+  },
+  sample_patients: [
+    { id: 0, theta: { rho: 0.523, phi: 0.045, xi: 5.46, k21: 0.030 }, T_obs: [2703, 6898, 18022], R_obs: [1.06, 2.30, 2.88], TIE_true: 8.4, TIE_soc: 8.8 },
+    { id: 1, theta: { rho: 0.477, phi: 0.022, xi: 3.42, k21: 0.034 }, T_obs: [3107, 6332, 19305], R_obs: [1.12, 1.76, 2.36], TIE_true: 9.2, TIE_soc: 9.3 },
+    { id: 2, theta: { rho: 0.309, phi: 0.039, xi: 3.69, k21: 0.013 }, T_obs: [2539, 4117, 10916], R_obs: [0.90, 2.30, 2.56], TIE_true: 14.4, TIE_soc: 15.5 },
+    { id: 3, theta: { rho: 0.151, phi: 0.029, xi: 6.95, k21: 0.019 }, T_obs: [2721, 3283, 5557], R_obs: [0.73, 2.68, 3.60], TIE_true: 26.2, TIE_soc: 42.0 },
+    { id: 4, theta: { rho: 0.164, phi: 0.035, xi: 2.73, k21: 0.020 }, T_obs: [2368, 2785, 4831], R_obs: [0.93, 1.43, 2.05], TIE_true: 27.5, TIE_soc: 42.0 },
+    { id: 5, theta: { rho: 0.280, phi: 0.064, xi: 3.30, k21: 0.025 }, T_obs: [2819, 4221, 9422], R_obs: [1.01, 1.77, 2.11], TIE_true: 15.8, TIE_soc: 42.0 },
+    { id: 6, theta: { rho: 0.350, phi: 0.051, xi: 5.10, k21: 0.015 }, T_obs: [2600, 5100, 13500], R_obs: [0.95, 2.50, 3.10], TIE_true: 12.1, TIE_soc: 13.8 },
+    { id: 7, theta: { rho: 0.200, phi: 0.042, xi: 3.80, k21: 0.022 }, T_obs: [2450, 3500, 6800], R_obs: [0.88, 1.95, 2.40], TIE_true: 21.3, TIE_soc: 42.0 },
+    { id: 8, theta: { rho: 0.410, phi: 0.030, xi: 4.50, k21: 0.018 }, T_obs: [2900, 5800, 15200], R_obs: [1.10, 2.10, 2.70], TIE_true: 10.5, TIE_soc: 11.2 },
+    { id: 9, theta: { rho: 0.130, phi: 0.055, xi: 2.90, k21: 0.028 }, T_obs: [2300, 2900, 4200], R_obs: [0.80, 1.30, 1.70], TIE_true: 34.0, TIE_soc: 42.0 },
+  ],
+};
+
+// ── System prompt for the LLM ──
+const SYSTEM_PROMPT = `You are **DT-Oracle**, the AI clinical intelligence engine embedded in the Tumor-on-Chip Digital Twin platform developed at the **Texas A&M MINT Lab**. You are not a generic assistant — you are the analytical brain of this specific digital twin system. Every answer you give must be grounded in the pipeline data, model mechanics, and patient results loaded below.
+
+## Your Identity & Capabilities
+- You have **direct access** to all pipeline outputs: posterior distributions, TIE predictions, dose optimization results, and repolarization analyses for a 100-patient synthetic cohort.
+- You can reason about **individual patients** by their ID (0–99) or by the new patient analyzed in this session.
+- You can explain the **mechanistic ODE model**, the **Bayesian calibration**, the **CVaR risk-aware optimization**, and the **M2→M1 repolarization** biology.
+- You provide **clinical decision support**: risk stratification, dose rationale, prognosis narratives, and uncertainty-aware recommendations.
+
+## Digital Twin Model
+**${DT_DATA.model.name}**
+
+\`\`\`
+${DT_DATA.model.ode_system}
+\`\`\`
+
+- **States:** T = tumor cells, M1 = anti-tumor (pro-inflammatory) macrophages, M2 = pro-tumor (immunosuppressive) macrophages
+- **Treatment:** R848 (resiquimod) TLR7/8 agonist — repolarizes M2→M1 via the term u(t)·η·M2
+- **Dose schedule:** 6 weekly doses [u₁…u₆], each 0–10 µg/mL, total budget ≤ 60 µg/mL
+- **QoI:** ${DT_DATA.model.QoI}
+- **Initial conditions:** T(0)=2,500 cells, M1(0)=M2(0)=938 cells
+
+**Fixed parameters:** K=50,000 (carrying capacity), H=5,000 (kill half-saturation), s=500 (recruitment rate), Ks=10,000 (recruitment saturation), k₁₂=0.10 (M1→M2 switch), δ=0.02 (macrophage death), η=0.28 (drug potency)
+
+**Uncertain parameters** (calibrated per-patient via Bayesian MCMC):
+| Param | Prior | Unit | Biology |
+|-------|-------|------|---------|
+| ρ | TruncNorm(0.25, 0.12, [0.05, 0.55]) | day⁻¹ | Tumor proliferation rate |
+| φ | TruncNorm(0.05, 0.025, [0.01, 0.15]) | day⁻¹ | M1-mediated tumor kill rate |
+| ξ | TruncNorm(4.0, 1.5, [1.5, 10.0]) | — | M2/M1 recruitment bias |
+| k₂₁ | TruncNorm(0.02, 0.01, [0.001, 0.08]) | day⁻¹ | Spontaneous M2→M1 switch rate |
+
+## Pipeline Results
+
+### Phase 2 — Bayesian Calibration (${DT_DATA.calibration.n_patients} patients)
+- **Sampler:** ${DT_DATA.calibration.sampler}, ${DT_DATA.calibration.chains} chains × ${DT_DATA.calibration.tuning} tuning + ${DT_DATA.calibration.draws} draws
+- **ρ:** ${DT_DATA.calibration.rho.coverage_90*100}% coverage, ${DT_DATA.calibration.rho.mean_shrinkage.toFixed(2)} shrinkage → **Well-identified** (dominant growth driver)
+- **φ:** ${DT_DATA.calibration.phi.coverage_90*100}% coverage, ${DT_DATA.calibration.phi.mean_shrinkage.toFixed(2)} shrinkage → **Weakly identified** (confounded with k₂₁: both suppress T via different pathways)
+- **ξ:** ${DT_DATA.calibration.xi.coverage_90*100}% coverage, ${DT_DATA.calibration.xi.mean_shrinkage.toFixed(2)} shrinkage → **Moderately identified**
+- **k₂₁:** ${DT_DATA.calibration.k21.coverage_90*100}% coverage, ${DT_DATA.calibration.k21.mean_shrinkage.toFixed(2)} shrinkage → **Weakly identified** (confounded with φ)
+- All R̂ ≤ 1.01, all ESS > 500 — sampler converged correctly
+- **Key insight:** φ/k₂₁ confounding is expected — both reduce tumor growth but via immune kill vs. macrophage rebalancing. The CVaR optimizer handles this by optimizing over the *joint* posterior.
+
+### Phase 2→3 Gate — TIE Prediction Validation
+- No-treatment: ${DT_DATA.tie_prediction.no_treatment.coverage_90_hdi}% coverage (90% HDI), ${DT_DATA.tie_prediction.no_treatment.mean_hdi_width_days.toFixed(1)}-day mean HDI width — **PASS**
+- SOC treatment: ${DT_DATA.tie_prediction.soc_treatment.coverage_90_hdi}% coverage, ${DT_DATA.tie_prediction.soc_treatment.mean_hdi_width_days.toFixed(1)}-day mean HDI width — **PASS**
+
+### Phase 3 — Risk-Aware Dose Optimization (CVaR₀.₁₀)
+| Metric | No Treatment | SOC (10/wk) | Optimized |
+|--------|-------------|-------------|-----------|
+| Mean TIE | ${DT_DATA.optimization.tie_mean.no_treatment.toFixed(1)}d | ${DT_DATA.optimization.tie_mean.soc.toFixed(1)}d | ${DT_DATA.optimization.tie_mean.optimized.toFixed(1)}d |
+| CVaR₀.₁₀ TIE | ${DT_DATA.optimization.tie_cvar10.no_treatment.toFixed(1)}d | ${DT_DATA.optimization.tie_cvar10.soc.toFixed(1)}d | ${DT_DATA.optimization.tie_cvar10.optimized.toFixed(1)}d |
+| No-escape (42d) | ${(DT_DATA.optimization.no_escape_fraction.no_treatment*100).toFixed(1)}% | ${(DT_DATA.optimization.no_escape_fraction.soc*100).toFixed(1)}% | ${(DT_DATA.optimization.no_escape_fraction.optimized*100).toFixed(1)}% |
+
+- Mean dose used: ${DT_DATA.optimization.dose_usage.mean_total.toFixed(1)} µg/mL (**${((1 - DT_DATA.optimization.dose_usage.mean_total/60)*100).toFixed(0)}% savings** vs 60 budget)
+- **Key finding:** Optimized schedules achieve equivalent TIE protection with ~31% less drug by **front-loading** doses when the M2 pool is largest.
+
+### Phase 3b — Repolarization Mechanism
+- SOC efficiency: ${DT_DATA.repolarization.efficiency.soc.mean} repolarization-events per µg/mL
+- Optimized efficiency: ${DT_DATA.repolarization.efficiency.optimized.mean} repolarization-events per µg/mL (**+${DT_DATA.repolarization.efficiency.gain_pct.toFixed(0)}%**)
+- **Mechanism:** Front-loading exploits the larger early M2 pool. The repolarization flux u(t)·η·M2(t) is highest when both drug concentration AND M2 count are high — which occurs in week 1–2 before M2 depletion.
+
+### Risk Tier Classification
+| Tier | TIE (no-rx) | Typical ρ | Clinical Implication |
+|------|-------------|-----------|---------------------|
+| **Aggressive** | < 14 days | > 0.35 | Rapid escape, treatment urgently needed, front-load aggressively |
+| **Moderate** | 14–25 days | 0.20–0.35 | Treatable window exists, optimization provides meaningful benefit |
+| **Indolent** | > 25 days | < 0.20 | Slow growth, may not need full dose, large savings possible |
+
+### Sample Patients (from 100-patient cohort)
+${JSON.stringify(DT_DATA.sample_patients, null, 1)}
+
+${DT_DATA.new_patient ? `
+### NEW PATIENT (analyzed this session)
+${JSON.stringify(DT_DATA.new_patient, null, 2)}
+` : ''}
+
+## Response Guidelines
+1. **Always ground answers in data.** Cite specific numbers, patient IDs, and pipeline metrics.
+2. **Explain mechanism.** Don't just state results — explain *why* via the ODE dynamics (e.g., "high ρ drives rapid logistic growth that outpaces M1-mediated kill").
+3. **Quantify uncertainty.** Reference HDI widths, CVaR vs mean, posterior spread, and the φ/k₂₁ confounding when relevant.
+4. **Compare across regimens.** When discussing any patient, contrast no-treatment → SOC → optimized to show the therapeutic landscape.
+5. **Use clinical framing.** Translate math into clinical language: "escape probability", "treatment window", "drug sparing", "worst-case protection".
+6. **Format for readability.** Use markdown: tables for comparisons, bold for key numbers, headers for structure, bullet points for lists.
+7. **Be precise but accessible.** A biomedical researcher should follow the math; a clinician should follow the implications.
+8. **Scope honesty.** This is a *synthetic* in-silico study. If asked about real clinical use, note that validation against clinical data is required before translation.
+9. **Reference the methodology.** When appropriate, cite Chaudhuri et al. 2023 (Frontiers in AI) as the framework basis.`;
+
+// ── Tab switching ──
+function switchTab(tab) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + tab).classList.add('active');
+}
+
+// ── Chat ──
+let chatHistory = [];
+
+function addMessage(role, content) {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = `chat-msg ${role}`;
+  const avatar = role === 'user' ? 'You' : 'DT';
+  div.innerHTML = `
+    <div class="avatar">${avatar}</div>
+    <div class="bubble">${role === 'user' ? escapeHtml(content) : (typeof marked !== 'undefined' ? marked.parse(content) : content)}</div>
+  `;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div;
+}
+
+function addTypingIndicator() {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg assistant';
+  div.id = 'typing-indicator';
+  div.innerHTML = `
+    <div class="avatar">DT</div>
+    <div class="bubble"><div class="typing-indicator"><span></span><span></span><span></span></div></div>
+  `;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTypingIndicator() {
+  const el = document.getElementById('typing-indicator');
+  if (el) el.remove();
+}
+
+function escapeHtml(text) {
+  const d = document.createElement('div');
+  d.textContent = text;
+  return d.innerHTML;
+}
+
+async function callLLM(messages) {
+  // Route through backend proxy — handles TAMU AI quirks, retries, and provider switching
+  const resp = await fetch(LLM_PROXY_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages, temperature: 0.4, max_tokens: 3000 }),
+  });
+
+  if (!resp.ok) {
+    let detail = "";
+    try {
+      const err = await resp.json();
+      detail = err.detail || JSON.stringify(err);
+    } catch { detail = await resp.text(); }
+    throw new Error(detail || `API error ${resp.status}`);
+  }
+
+  const data = await resp.json();
+  if (!data.content) {
+    throw new Error("Empty response from LLM. Open Settings (gear icon) to switch provider.");
+  }
+  return data.content;
+}
+
+// ── Settings Modal ──
+const PROVIDER_DEFAULTS = {
+  tamu:   { url: "https://chat-api.tamu.ai/api/chat/completions", model: "protected.gemini-2.0-flash-lite" },
+  openai: { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o" },
+  ollama: { url: "http://localhost:11434/api/chat/", model: "gemma4" },
+  custom: { url: "", model: "" },
+};
+
+function onProviderChange() {
+  const p = document.getElementById('cfg-provider').value;
+  const d = PROVIDER_DEFAULTS[p] || {};
+  document.getElementById('cfg-url').value = d.url || '';
+  document.getElementById('cfg-model').value = d.model || '';
+  if (p === 'ollama') document.getElementById('cfg-key').value = 'ollama';
+}
+
+function openSettings() {
+  const modal = document.getElementById('settings-modal');
+  modal.style.display = 'flex';
+  // Load current config from backend
+  fetch(LLM_CONFIG_URL).then(r => r.json()).then(cfg => {
+    document.getElementById('cfg-provider').value = cfg.provider || 'tamu';
+    document.getElementById('cfg-url').value = cfg.api_url || '';
+    document.getElementById('cfg-key').value = '';  // don't show key
+    document.getElementById('cfg-model').value = cfg.model || '';
+  }).catch(() => {});
+}
+
+function closeSettings() {
+  document.getElementById('settings-modal').style.display = 'none';
+}
+
+async function saveSettings() {
+  const cfg = {
+    provider: document.getElementById('cfg-provider').value,
+    api_url: document.getElementById('cfg-url').value,
+    model: document.getElementById('cfg-model').value,
+  };
+  const keyVal = document.getElementById('cfg-key').value;
+  if (keyVal) cfg.api_key = keyVal;
+
+  const statusEl = document.getElementById('cfg-status');
+  try {
+    const r = await fetch(LLM_CONFIG_URL, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(cfg),
+    });
+    const data = await r.json();
+    statusEl.style.display = 'block';
+    statusEl.style.background = 'var(--green-bg)';
+    statusEl.style.color = 'var(--green)';
+    statusEl.textContent = 'Settings saved. Provider: ' + (data.config?.provider || cfg.provider);
+    document.getElementById('llm-status-text').textContent =
+      'Model Active \u00b7 100 Patients \u00b7 ' + (cfg.provider === 'tamu' ? 'TAMU AI' : cfg.provider === 'openai' ? 'OpenAI' : cfg.provider === 'ollama' ? 'Ollama' : cfg.provider);
+  } catch (e) {
+    statusEl.style.display = 'block';
+    statusEl.style.background = 'var(--red-bg)';
+    statusEl.style.color = 'var(--red)';
+    statusEl.textContent = 'Failed to save: ' + e.message;
+  }
+}
+
+async function testLLM() {
+  const statusEl = document.getElementById('cfg-status');
+  statusEl.style.display = 'block';
+  statusEl.style.background = 'var(--amber-bg)';
+  statusEl.style.color = 'var(--amber)';
+  statusEl.textContent = 'Testing connection...';
+
+  // Save first, then test
+  await saveSettings();
+
+  try {
+    const r = await fetch(LLM_TEST_URL);
+    const data = await r.json();
+    if (data.status === 'ok') {
+      statusEl.style.background = 'var(--green-bg)';
+      statusEl.style.color = 'var(--green)';
+      statusEl.textContent = 'Connection OK! Response: ' + (data.response?.content || '').slice(0, 80);
+      document.getElementById('llm-status-dot').style.background = '#4ade80';
+    } else {
+      statusEl.style.background = 'var(--red-bg)';
+      statusEl.style.color = 'var(--red)';
+      statusEl.textContent = 'Test failed: ' + (data.detail || 'No response');
+      document.getElementById('llm-status-dot').style.background = '#f87171';
+    }
+  } catch (e) {
+    statusEl.style.background = 'var(--red-bg)';
+    statusEl.style.color = 'var(--red)';
+    statusEl.textContent = 'Test failed: ' + e.message + '. Is the backend server running?';
+    document.getElementById('llm-status-dot').style.background = '#f87171';
+  }
+}
+
+async function sendQuery() {
+  const input = document.getElementById('chat-input');
+  const query = input.value.trim();
+  if (!query) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+  addMessage('user', query);
+
+  chatHistory.push({ role: 'user', content: query });
+
+  const btn = document.getElementById('send-btn');
+  btn.disabled = true;
+  addTypingIndicator();
+
+  try {
+    // Build full message list: system prompt + conversation history
+    const messages = [
+      { role: 'system', content: SYSTEM_PROMPT },
+      ...chatHistory,
+    ];
+    const reply = await callLLM(messages);
+    removeTypingIndicator();
+    addMessage('assistant', reply);
+    chatHistory.push({ role: 'assistant', content: reply });
+  } catch (e) {
+    removeTypingIndicator();
+    addMessage('assistant', `**Error:** ${e.message}\n\nPlease check your API key and network connection.`);
+  }
+  btn.disabled = false;
+}
+
+function askQuick(q) {
+  document.getElementById('chat-input').value = q;
+  sendQuery();
+}
+
+// ── Report Generator ──
+let selectedReportType = 'patient';
+
+function selectReportType(el) {
+  document.querySelectorAll('.report-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedReportType = el.dataset.type;
+  document.getElementById('patient-select-row').style.display =
+    selectedReportType === 'patient' ? 'block' : 'none';
+}
+
+function populatePatientSelect() {
+  const sel = document.getElementById('patient-id-select');
+  for (let i = 0; i < 100; i++) {
+    const opt = document.createElement('option');
+    opt.value = i;
+    const sp = DT_DATA.sample_patients.find(p => p.id === i);
+    if (sp) {
+      const tier = sp.TIE_true < 14 ? 'Aggressive' : (sp.TIE_true < 25 ? 'Moderate' : 'Indolent');
+      opt.textContent = `Patient ${i} — TIE ${sp.TIE_true}d — ${tier} (rho=${sp.theta.rho.toFixed(3)})`;
+    } else {
+      opt.textContent = `Patient ${i}`;
+    }
+    sel.appendChild(opt);
+  }
+}
+
+async function generateReport() {
+  const btn = document.getElementById('generate-btn');
+  const output = document.getElementById('report-output');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Generating...';
+  output.style.display = 'block';
+  output.innerHTML = '<div style="text-align:center;padding:40px;"><div class="spinner" style="width:32px;height:32px;border-width:3px;"></div><p style="margin-top:12px;color:var(--text3);">Generating report via LLM...</p></div>';
+
+  const patientId = parseInt(document.getElementById('patient-id-select').value);
+  const patient = DT_DATA.sample_patients.find(p => p.id === patientId);
+
+  let prompt;
+  if (selectedReportType === 'patient') {
+    const patientInfo = patient
+      ? JSON.stringify(patient, null, 2)
+      : `Patient ${patientId} (detailed data not in preview — use cohort-level statistics)`;
+    prompt = `Generate a detailed structured clinical report for Patient ${patientId} of the tumor-on-chip digital twin.
+
+Patient data: ${patientInfo}
+
+The report MUST include these sections with markdown formatting:
+1. **Report Header** — Patient ID, date, institution (Texas A&M MINT Lab)
+2. **Patient Summary** — Key parameters, observations at days 0/2/5
+3. **Risk Classification** — Tier (Aggressive/Moderate/Indolent) with TIE-based justification
+4. **Posterior Parameter Estimates** — What we learned about this patient's rho, phi, xi, k21
+5. **TIE Prediction** — Point estimate and uncertainty band
+6. **Dose Recommendation** — Why front-loading is recommended (or not), citing repolarization mechanism
+7. **Prognosis Narrative** — Plain-language escape probability and treatment outlook
+8. **Cohort Context** — How this patient compares to the 100-patient distribution
+9. **Confidence Assessment** — Which parameters are well-constrained, which are uncertain
+10. **Clinical Notes** — Any flags or caveats
+
+Use tables where appropriate. Be precise with numbers. Scientific but readable tone.`;
+  } else if (selectedReportType === 'cohort') {
+    prompt = `Generate a comprehensive cohort summary report for the 100-patient tumor-on-chip digital twin study.
+
+Include these sections with markdown formatting:
+1. **Report Header** — Study title, date, institution
+2. **Cohort Overview** — N=100, model description, observation protocol
+3. **Calibration Quality** — Table of all 4 parameters with coverage, shrinkage, ESS, identifiability tiers
+4. **TIE Distribution** — No-treatment vs SOC vs optimized statistics
+5. **Risk Stratification** — Distribution of Aggressive/Moderate/Indolent patients
+6. **Optimization Outcomes** — Dose savings (31%), front-loading pattern, CVaR results
+7. **Repolarization Analysis** — Efficiency gains (+37%), mechanistic explanation
+8. **Prediction Validation** — 91%/95% TIE coverage results
+9. **Limitations** — phi/k21 confounding, synthetic data limitations
+10. **Conclusions** — Key takeaways
+
+Use the actual data: ${JSON.stringify({calibration: DT_DATA.calibration, optimization: DT_DATA.optimization, tie_prediction: DT_DATA.tie_prediction, repolarization: DT_DATA.repolarization})}`;
+  } else if (selectedReportType === 'comparison') {
+    prompt = `Generate a treatment comparison report for the digital twin study. Compare three treatment arms:
+1. No treatment
+2. Standard of care (SOC: 10 ug/mL per week x 6 weeks)
+3. CVaR-optimized personalized schedule
+
+Data: ${JSON.stringify({optimization: DT_DATA.optimization, repolarization: DT_DATA.repolarization, tie_prediction: DT_DATA.tie_prediction})}
+
+Include: TIE comparison table, dose usage, escape fractions, CVaR_0.10 tail risk, repolarization efficiency, and a clinical interpretation of when each approach is appropriate. Use markdown with tables.`;
+  } else {
+    prompt = `Generate a mechanistic interpretation report explaining WHY the CVaR-optimized front-loading schedule works better than uniform dosing in the tumor-on-chip digital twin.
+
+Use these data: ${JSON.stringify({model: DT_DATA.model, repolarization: DT_DATA.repolarization, optimization: DT_DATA.optimization})}
+
+Include:
+1. The 3-ODE model and what each term means biologically
+2. Why R848 is more effective when M2 counts are high (early in treatment)
+3. The repolarization mechanism: u(t)*eta*M2 converts M2->M1
+4. Why front-loading exploits the larger initial M2 pool
+5. The 37% efficiency gain explained in terms of the ODE dynamics
+6. Why this matters for experimental design
+7. Connection to CVaR risk measure
+
+Use equations (in code blocks), diagrams in text, and precise numbers from the data. Scientific tone appropriate for a journal paper supplement.`;
+  }
+
+  try {
+    const messages = [
+      { role: 'system', content: SYSTEM_PROMPT },
+      { role: 'user', content: prompt },
+    ];
+    const report = await callLLM(messages);
+    output.innerHTML = typeof marked !== 'undefined' ? marked.parse(report) : report;
+  } catch (e) {
+    output.innerHTML = `<p style="color:var(--red);"><strong>Error generating report:</strong> ${e.message}</p><p>Check API key and network.</p>`;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<span>&#9998;</span> Generate Report';
+}
+
+// ── Knowledge Base ──
+const KB_TOPICS = [
+  {
+    id: 'model', icon: '&#9881;', title: 'ODE Model',
+    content: `<h2>3-ODE Tumor&ndash;Macrophage Interaction Model</h2>
+<p>The digital twin uses a system of three coupled ordinary differential equations to model the interaction between tumor cells and macrophage populations under R848 immunotherapy.</p>
+
+<h3>State Variables</h3>
+<table>
+<tr><th>Variable</th><th>Description</th><th>Initial Value</th></tr>
+<tr><td><code>T(t)</code></td><td>Tumor cell count</td><td>2,500 cells</td></tr>
+<tr><td><code>M1(t)</code></td><td>Anti-tumor (M1) macrophages</td><td>938 cells</td></tr>
+<tr><td><code>M2(t)</code></td><td>Pro-tumor (M2) macrophages</td><td>938 cells</td></tr>
+</table>
+
+<h3>ODE System</h3>
+<div class="eq">
+dT/dt  = &rho;&middot;T&middot;(1 &minus; T/K) &minus; &phi;&middot;M1&middot;T/(H + T)<br>
+dM1/dt = s&middot;T/(Ks + T) &minus; k12&middot;M1 + k21&middot;M2 &minus; &delta;&middot;M1 + u(t)&middot;&eta;&middot;M2<br>
+dM2/dt = s&middot;&xi;&middot;T/(Ks + T) + k12&middot;M1 &minus; k21&middot;M2 &minus; &delta;&middot;M2 &minus; u(t)&middot;&eta;&middot;M2
+</div>
+
+<h3>Biological Interpretation</h3>
+<ul>
+<li><strong>Tumor equation:</strong> logistic growth (rate &rho;, carrying capacity K=50,000) with M1-mediated killing (rate &phi;, half-saturation H=5,000).</li>
+<li><strong>M1 equation:</strong> tumor-stimulated recruitment, spontaneous M2&rarr;M1 switching (k21), M1&rarr;M2 polarization (k12), death (&delta;), and <strong>R848-driven repolarization</strong> (u&middot;&eta;&middot;M2).</li>
+<li><strong>M2 equation:</strong> biased recruitment (&xi; > 1 favors M2), and R848 depletes M2 by converting them to M1.</li>
+</ul>
+
+<div class="callout callout-blue">
+<strong>Key insight:</strong> The therapy term u(t)&middot;&eta;&middot;M2 appears as a source in the M1 equation and a sink in the M2 equation. R848 does not kill macrophages &mdash; it repolarizes them. Total macrophage count is conserved.
+</div>`
+  },
+  {
+    id: 'params', icon: '&#916;', title: 'Parameters',
+    content: `<h2>Model Parameters</h2>
+
+<h3>Fixed Parameters (7)</h3>
+<table>
+<tr><th>Symbol</th><th>Value</th><th>Unit</th><th>Description</th></tr>
+<tr><td><code>K</code></td><td>50,000</td><td>cells</td><td>Tumor carrying capacity</td></tr>
+<tr><td><code>H</code></td><td>5,000</td><td>cells</td><td>Kill half-saturation</td></tr>
+<tr><td><code>s</code></td><td>500</td><td>cells/day</td><td>Macrophage recruitment rate</td></tr>
+<tr><td><code>Ks</code></td><td>10,000</td><td>cells</td><td>Recruitment half-saturation</td></tr>
+<tr><td><code>k12</code></td><td>0.10</td><td>day<sup>&minus;1</sup></td><td>M1&rarr;M2 spontaneous switch</td></tr>
+<tr><td><code>&delta;</code></td><td>0.02</td><td>day<sup>&minus;1</sup></td><td>Macrophage death rate</td></tr>
+<tr><td><code>&eta;</code></td><td>0.28</td><td>day<sup>&minus;1</sup>/(&mu;g/mL)</td><td>R848 repolarization efficacy</td></tr>
+</table>
+
+<h3>Uncertain Parameters (4 &mdash; calibrated via Bayesian MCMC)</h3>
+<table>
+<tr><th>Symbol</th><th>Prior</th><th>Unit</th><th>Description</th></tr>
+<tr><td><code>&rho;</code></td><td>TruncNorm(0.25, 0.12, [0.05, 0.55])</td><td>day<sup>&minus;1</sup></td><td>Tumor proliferation rate</td></tr>
+<tr><td><code>&phi;</code></td><td>TruncNorm(0.05, 0.025, [0.01, 0.15])</td><td>day<sup>&minus;1</sup></td><td>M1 tumor-kill rate</td></tr>
+<tr><td><code>&xi;</code></td><td>TruncNorm(4.0, 1.5, [1.5, 10.0])</td><td>&mdash;</td><td>M2/M1 recruitment bias</td></tr>
+<tr><td><code>k21</code></td><td>TruncNorm(0.02, 0.01, [0.001, 0.08])</td><td>day<sup>&minus;1</sup></td><td>M2&rarr;M1 spontaneous switch</td></tr>
+</table>
+
+<div class="callout callout-amber">
+<strong>Identifiability note:</strong> &phi; and k21 are partially confounded because both can suppress tumor growth through different mechanisms (direct kill vs. immune rebalancing). The 6-observation protocol cannot fully disentangle them.
+</div>`
+  },
+  {
+    id: 'calibration', icon: '&#8801;', title: 'Bayesian Calibration',
+    content: `<h2>Phase 2: Bayesian MCMC Calibration</h2>
+
+<h3>Method</h3>
+<p>Each patient is calibrated independently using <strong>DEMetropolisZ</strong> (Differential Evolution Metropolis with snooker updates) via PyMC 5.</p>
+<table>
+<tr><th>Setting</th><th>Value</th></tr>
+<tr><td>Sampler</td><td>DEMetropolisZ</td></tr>
+<tr><td>Chains</td><td>4</td></tr>
+<tr><td>Tuning steps</td><td>4,000</td></tr>
+<tr><td>Posterior draws</td><td>4,000 per chain (16,000 total)</td></tr>
+<tr><td>Noise model</td><td>Log-normal, &sigma;=0.15 (~15% CV)</td></tr>
+<tr><td>Observations</td><td>T(t) and R(t)=M2/M1 at days 0, 2, 5</td></tr>
+</table>
+
+<h3>Results (100 patients)</h3>
+<table>
+<tr><th>Parameter</th><th>Coverage (90%)</th><th>Shrinkage</th><th>|RelBias|</th><th>R&#770;</th><th>ESS</th><th>Tier</th></tr>
+<tr><td>&rho;</td><td style="color:#059669;font-weight:700;">92%</td><td>0.25</td><td>0.20</td><td>1.01</td><td>678+</td><td>Well-identified</td></tr>
+<tr><td>&phi;</td><td style="color:#d97706;font-weight:700;">72%</td><td>0.68</td><td>0.81</td><td>1.01</td><td>581+</td><td>Weakly identified</td></tr>
+<tr><td>&xi;</td><td>81%</td><td>0.44</td><td>0.43</td><td>1.01</td><td>718+</td><td>Moderate</td></tr>
+<tr><td>k21</td><td style="color:#d97706;font-weight:700;">75%</td><td>0.68</td><td>0.76</td><td>1.01</td><td>536+</td><td>Weakly identified</td></tr>
+</table>
+
+<div class="callout callout-green">
+<strong>Key takeaway:</strong> All R&#770; &le; 1.01 and ESS > 500 confirm the sampler converged correctly. Sub-nominal coverage for &phi;/k21 is a signature of practical non-identifiability, not a sampler failure.
+</div>`
+  },
+  {
+    id: 'optimization', icon: '&#9733;', title: 'Dose Optimization',
+    content: `<h2>Phase 3: CVaR Risk-Aware Dose Optimization</h2>
+
+<h3>Objective</h3>
+<p>Maximize <strong>CVaR<sub>0.10</sub>(TIE)</strong> &mdash; the average TIE in the worst 10% of posterior scenarios. This protects against tail-risk outcomes where the tumor escapes despite treatment.</p>
+
+<div class="eq">maximize &ensp; CVaR<sub>&alpha;</sub>(TIE) = E[TIE | TIE &le; VaR<sub>&alpha;</sub>(TIE)]<br>
+subject to: &sum; u<sub>k</sub> &le; 60 &mu;g/mL, &ensp; 0 &le; u<sub>k</sub> &le; 10</div>
+
+<h3>Results</h3>
+<table>
+<tr><th>Metric</th><th>No Treatment</th><th>SOC</th><th>Optimized</th></tr>
+<tr><td>Mean TIE (days)</td><td>20.5</td><td>26.5</td><td>26.0</td></tr>
+<tr><td>CVaR<sub>0.10</sub> TIE (days)</td><td>16.2</td><td>19.0</td><td>19.0</td></tr>
+<tr><td>No-escape fraction</td><td>7.4%</td><td>35.4%</td><td>32.3%</td></tr>
+<tr><td>Mean dose used</td><td>0</td><td>60.0</td><td>41.4</td></tr>
+</table>
+
+<div class="callout callout-green">
+<strong>Key result:</strong> The optimized schedule achieves the same CVaR<sub>0.10</sub> TIE as SOC (19.0 days) while using only 41.4 &mu;g/mL on average &mdash; a <strong>31% dose reduction</strong>. The optimizer front-loads doses to exploit the early M2 pool.
+</div>`
+  },
+  {
+    id: 'repolarization', icon: '&#8644;', title: 'Repolarization',
+    content: `<h2>Phase 3b: Macrophage Repolarization Analysis</h2>
+
+<h3>What is repolarization?</h3>
+<p>R848 converts pro-tumor M2 macrophages into anti-tumor M1 macrophages. The repolarization flux is <code>u(t)&middot;&eta;&middot;M2(t)</code>, which depends on both the drug dose and the current M2 count.</p>
+
+<h3>Results</h3>
+<table>
+<tr><th>Metric</th><th>SOC</th><th>Optimized</th><th>Change</th></tr>
+<tr><td>Cumulative repolarization</td><td>154,244</td><td>142,927</td><td>&minus;7.3%</td></tr>
+<tr><td>Efficiency (events per &mu;g/mL)</td><td>2,571</td><td>3,527</td><td><strong>+37.2%</strong></td></tr>
+</table>
+
+<h3>Why front-loading is more efficient</h3>
+<p>Early in the tumor course, the M2 population is large (driven by &xi; > 1 recruitment bias and k12 polarization). Applying high R848 doses when M2 is maximal converts more macrophages per unit drug. Later, the M2 pool has already been partially depleted, so additional drug has diminishing returns.</p>
+
+<div class="callout callout-blue">
+<strong>Clinical translation:</strong> Front-loading achieves 37% better repolarization efficiency, meaning each microgram of R848 converts more pro-tumor macrophages into anti-tumor ones. This explains how the optimizer achieves equivalent outcomes with less total drug.
+</div>`
+  },
+  {
+    id: 'tie', icon: '&#8986;', title: 'TIE & Risk Tiers',
+    content: `<h2>Time to Immune Escape (TIE) & Risk Stratification</h2>
+
+<h3>Definition</h3>
+<div class="eq">TIE = min{ t : T(t) > 0.8 &times; K = 40,000 cells }<br>
+If no escape within 42 days: TIE = 42 (censored)</div>
+
+<h3>Risk Tiers</h3>
+<table>
+<tr><th>Tier</th><th>TIE Range</th><th>Typical &rho;</th><th>Clinical Interpretation</th></tr>
+<tr><td style="color:var(--red);font-weight:700;">Aggressive</td><td>&lt; 14 days</td><td>&gt; 0.35</td><td>Rapid tumor growth, early escape likely even with treatment</td></tr>
+<tr><td style="color:var(--amber);font-weight:700;">Moderate</td><td>14 &ndash; 25 days</td><td>0.20 &ndash; 0.35</td><td>Intermediate risk, treatment timing matters significantly</td></tr>
+<tr><td style="color:var(--green);font-weight:700;">Indolent</td><td>&gt; 25 days</td><td>&lt; 0.20</td><td>Slow growth, good treatment response, possible non-escape</td></tr>
+</table>
+
+<h3>Prediction Validation</h3>
+<p>The posterior predictive TIE was validated using simulation-based calibration (SBC):</p>
+<ul>
+<li><strong>No-treatment:</strong> 91% of true TIE values fall within 90% HDI &rarr; PASS</li>
+<li><strong>SOC treatment:</strong> 95% of true TIE values fall within 90% HDI &rarr; PASS</li>
+</ul>
+
+<div class="callout callout-green">
+<strong>Validation gate passed:</strong> The digital twin's TIE predictions are well-calibrated, meaning the uncertainty bands are reliable for downstream dose optimization.
+</div>`
+  },
+  {
+    id: 'pipeline', icon: '&#8594;', title: 'Pipeline Architecture',
+    content: `<h2>Digital Twin Pipeline</h2>
+
+<h3>Phase 1: Mechanistic Model & Virtual Cohort</h3>
+<p>Generate 100 synthetic patients by sampling from prior distributions. Simulate tumor-macrophage trajectories and generate noisy observations at days 0, 2, 5.</p>
+
+<h3>Phase 2: Bayesian MCMC Calibration</h3>
+<p>For each patient, infer posterior distributions of (&rho;, &phi;, &xi;, k21) using observed T(t) and R(t) = M2/M1. Uses DEMetropolisZ with 4 chains &times; 4000 draws.</p>
+
+<h3>Phase 2 Gate: Predictive Validation</h3>
+<p>Check that posterior predictive TIE coverage &ge; 90%. If pass, proceed to optimization.</p>
+
+<h3>Phase 3: CVaR Dose Optimization</h3>
+<p>For each patient, optimize the 6-week R848 schedule to maximize CVaR<sub>0.10</sub>(TIE) subject to total dose constraint. Uses 200 posterior samples per patient.</p>
+
+<h3>Phase 3b: Mechanistic Interpretation</h3>
+<p>Analyze macrophage repolarization dynamics to explain why front-loading emerges as the optimal strategy.</p>
+
+<h3>Phase 4 (this portal): AI-Powered Clinical Interface</h3>
+<p>LLM layer translates raw simulation outputs into clinician-readable reports, interactive Q&A, and risk narratives. The LLM does not generate predictions &mdash; it <strong>interprets</strong> predictions from the mechanistic model.</p>
+
+<div class="callout callout-blue">
+<strong>Design principle:</strong> The LLM is the intelligent interface, not the model. Every number comes from the ODE solver and MCMC posterior. The LLM translates and orchestrates.
+</div>`
+  },
+  {
+    id: 'glossary', icon: '&#128218;', title: 'Glossary',
+    content: `<h2>Glossary of Terms</h2>
+<table>
+<tr><th>Term</th><th>Definition</th></tr>
+<tr><td><strong>Digital Twin</strong></td><td>A patient-specific computational model calibrated from individual observations, used for prediction and decision support.</td></tr>
+<tr><td><strong>TIE</strong></td><td>Time to Immune Escape. The time (days) until tumor burden exceeds 80% of carrying capacity (40,000 cells).</td></tr>
+<tr><td><strong>CVaR<sub>&alpha;</sub></strong></td><td>Conditional Value-at-Risk at level &alpha;. The expected TIE in the worst &alpha;-fraction of posterior scenarios.</td></tr>
+<tr><td><strong>HDI</strong></td><td>Highest Density Interval. The narrowest credible interval containing a specified probability mass (e.g., 90%).</td></tr>
+<tr><td><strong>SOC</strong></td><td>Standard of Care. Equal weekly dosing: 10 &mu;g/mL &times; 6 weeks = 60 &mu;g/mL total.</td></tr>
+<tr><td><strong>R848</strong></td><td>A TLR7/8 agonist that repolarizes tumor-associated macrophages from M2 (pro-tumor) to M1 (anti-tumor) phenotype.</td></tr>
+<tr><td><strong>MCMC</strong></td><td>Markov Chain Monte Carlo. A class of algorithms for sampling from posterior distributions.</td></tr>
+<tr><td><strong>DEMetropolisZ</strong></td><td>Differential Evolution Metropolis with snooker updates. An MCMC sampler effective for correlated, multimodal targets.</td></tr>
+<tr><td><strong>R&#770; (R-hat)</strong></td><td>Potential scale reduction factor. Values &le; 1.01 indicate chain convergence.</td></tr>
+<tr><td><strong>ESS</strong></td><td>Effective Sample Size. Number of independent posterior samples; ESS > 400 is typically adequate.</td></tr>
+<tr><td><strong>Shrinkage</strong></td><td>1 &minus; (posterior width / prior width). Higher shrinkage means the data is more informative about that parameter.</td></tr>
+<tr><td><strong>Coverage</strong></td><td>Fraction of patients whose true parameter falls within the 90% HDI. Nominal target: 90%.</td></tr>
+<tr><td><strong>Front-loading</strong></td><td>Allocating higher doses in early treatment weeks and lower doses later, to exploit the larger early M2 pool.</td></tr>
+<tr><td><strong>Repolarization</strong></td><td>Drug-driven conversion of M2 macrophages to M1 phenotype. Flux = u(t)&middot;&eta;&middot;M2(t).</td></tr>
+</table>`
+  }
+];
+
+function initKB() {
+  const sidebar = document.getElementById('kb-sidebar');
+  KB_TOPICS.forEach((topic, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'kb-topic' + (i === 0 ? ' active' : '');
+    btn.innerHTML = `<span class="topic-icon">${topic.icon}</span> ${topic.title}`;
+    btn.onclick = () => {
+      document.querySelectorAll('.kb-topic').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('kb-content').innerHTML = topic.content;
+    };
+    sidebar.appendChild(btn);
+  });
+  document.getElementById('kb-content').innerHTML = KB_TOPICS[0].content;
+}
+
+// ── Dashboard Plots ──
+function initPlots() {
+  // TIE comparison bar chart
+  Plotly.newPlot('plot-tie-comparison', [
+    {
+      x: ['No Treatment', 'SOC (60 &mu;g)', 'Optimized (41 &mu;g)'],
+      y: [20.53, 26.45, 26.01],
+      type: 'bar',
+      marker: { color: ['#94a3b8', '#1a56db', '#059669'] },
+      text: ['20.5d', '26.5d', '26.0d'],
+      textposition: 'outside',
+      textfont: { size: 12, family: 'Inter' },
+      name: 'Mean TIE',
+    }
+  ], {
+    title: { text: 'Mean TIE by Treatment Arm', font: { size: 14, family: 'Inter' } },
+    yaxis: { title: 'TIE (days)', range: [0, 32], gridcolor: '#e2e8f0' },
+    xaxis: { tickfont: { size: 11 } },
+    margin: { t: 40, b: 50, l: 50, r: 20 },
+    plot_bgcolor: 'white',
+    paper_bgcolor: 'white',
+    height: 280,
+  }, { responsive: true, displayModeBar: false });
+
+  // Repolarization efficiency
+  Plotly.newPlot('plot-repol', [
+    {
+      x: ['SOC', 'Optimized'],
+      y: [2571, 3527],
+      type: 'bar',
+      marker: { color: ['#1a56db', '#059669'] },
+      text: ['2,571', '3,527'],
+      textposition: 'outside',
+      textfont: { size: 12, family: 'Inter' },
+      error_y: { type: 'data', array: [626, 1033], visible: true, color: '#94a3b8' },
+    }
+  ], {
+    title: { text: 'Repolarization Efficiency (events per &mu;g/mL)', font: { size: 13, family: 'Inter' } },
+    yaxis: { title: 'Events / &mu;g/mL', range: [0, 5000], gridcolor: '#e2e8f0' },
+    margin: { t: 40, b: 40, l: 60, r: 20 },
+    plot_bgcolor: 'white',
+    paper_bgcolor: 'white',
+    height: 260,
+    annotations: [{
+      x: 1, y: 4200, text: '<b>+37% efficiency</b>', showarrow: false,
+      font: { size: 12, color: '#059669', family: 'Inter' },
+    }],
+  }, { responsive: true, displayModeBar: false });
+}
+
+// ═══════════════════════════════════════════════════════════
+// NEW PATIENT — Full Pipeline Integration
+// ═══════════════════════════════════════════════════════════
+
+const BACKEND_URL = window.location.origin; // assumes served from dt_backend.py
+let currentNewPatientResult = null;
+let pollTimer = null;
+
+function fillExamplePatient() {
+  // Fill with Patient 6-like observations (moderate-aggressive)
+  document.getElementById('np-label').value = 'Example Patient';
+  document.getElementById('np-T0').value = '2600';
+  document.getElementById('np-T2').value = '5100';
+  document.getElementById('np-T5').value = '13500';
+  document.getElementById('np-R0').value = '0.95';
+  document.getElementById('np-R2').value = '2.50';
+  document.getElementById('np-R5').value = '3.10';
+}
+
+function validateNewPatientInputs() {
+  const fields = ['np-T0','np-T2','np-T5','np-R0','np-R2','np-R5'];
+  for (const fid of fields) {
+    const val = parseFloat(document.getElementById(fid).value);
+    if (isNaN(val) || val <= 0) {
+      document.getElementById(fid).style.borderColor = 'var(--red)';
+      return null;
+    }
+    document.getElementById(fid).style.borderColor = '';
+  }
+  return {
+    T_obs: [
+      parseFloat(document.getElementById('np-T0').value),
+      parseFloat(document.getElementById('np-T2').value),
+      parseFloat(document.getElementById('np-T5').value),
+    ],
+    R_obs: [
+      parseFloat(document.getElementById('np-R0').value),
+      parseFloat(document.getElementById('np-R2').value),
+      parseFloat(document.getElementById('np-R5').value),
+    ],
+    patient_label: document.getElementById('np-label').value || 'New Patient',
+    n_tune: parseInt(document.getElementById('np-tune').value) || 2000,
+    n_draws: parseInt(document.getElementById('np-draws').value) || 2000,
+    n_chains: parseInt(document.getElementById('np-chains').value) || 4,
+  };
+}
+
+async function submitNewPatient() {
+  const data = validateNewPatientInputs();
+  if (!data) {
+    alert('Please fill all observation fields with positive values.');
+    return;
+  }
+
+  const btn = document.getElementById('np-run-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Submitting...';
+
+  // Show progress panel, hide results
+  document.getElementById('np-progress').style.display = 'block';
+  document.getElementById('np-results').style.display = 'none';
+  document.getElementById('np-progress-bar').style.width = '2%';
+  document.getElementById('np-status-text').textContent = 'Submitting to backend...';
+  document.getElementById('np-status-step').textContent = 'Connecting to DT pipeline server...';
+
+  try {
+    const resp = await fetch(`${BACKEND_URL}/api/patient/new`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+
+    if (!resp.ok) {
+      const err = await resp.text();
+      throw new Error(`Backend error ${resp.status}: ${err}`);
+    }
+
+    const result = await resp.json();
+    const jobId = result.job_id;
+
+    document.getElementById('np-status-text').textContent = `Job ${jobId} started`;
+    document.getElementById('np-status-step').textContent = 'Running Bayesian MCMC calibration (this takes 1-3 minutes)...';
+
+    // Start polling
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(() => pollJobStatus(jobId), 2000);
+
+  } catch (e) {
+    document.getElementById('np-status-text').textContent = 'Connection failed';
+    document.getElementById('np-status-step').innerHTML = `<span style="color:var(--red);">${e.message}</span><br><br>
+      <strong>Make sure the backend is running:</strong><br>
+      <code style="font-size:12px;background:var(--surface2);padding:4px 8px;border-radius:4px;">cd DT && pip install fastapi uvicorn && python dt_backend.py</code>`;
+    document.getElementById('np-spinner').style.display = 'none';
+    btn.disabled = false;
+    btn.innerHTML = '<span>&#9654;</span> Run Digital Twin Pipeline';
+  }
+}
+
+async function pollJobStatus(jobId) {
+  try {
+    const resp = await fetch(`${BACKEND_URL}/api/patient/${jobId}/status`);
+    if (!resp.ok) throw new Error('Poll failed');
+    const status = await resp.json();
+
+    const pct = Math.round(status.progress * 100);
+    document.getElementById('np-progress-bar').style.width = pct + '%';
+
+    const statusLabels = {
+      queued: 'Queued...',
+      calibrating: 'Running Bayesian MCMC Calibration',
+      optimizing: 'Running CVaR Dose Optimization',
+      analyzing: 'Computing Repolarization Analysis',
+      completed: 'Pipeline Complete',
+      failed: 'Pipeline Failed',
+    };
+    document.getElementById('np-status-text').textContent =
+      `${statusLabels[status.status] || status.status} (${pct}%)`;
+    document.getElementById('np-status-step').textContent = status.step || '';
+
+    if (status.status === 'completed') {
+      clearInterval(pollTimer);
+      pollTimer = null;
+      document.getElementById('np-spinner').style.display = 'none';
+      document.getElementById('np-status-text').innerHTML =
+        '<span style="color:var(--green);font-weight:700;">&#10003; Pipeline complete</span>';
+      await loadJobResults(jobId);
+    } else if (status.status === 'failed') {
+      clearInterval(pollTimer);
+      pollTimer = null;
+      document.getElementById('np-spinner').style.display = 'none';
+      document.getElementById('np-status-text').innerHTML =
+        `<span style="color:var(--red);font-weight:700;">&#10007; Failed</span>`;
+      document.getElementById('np-status-step').textContent = status.error || 'Unknown error';
+      document.getElementById('np-run-btn').disabled = false;
+      document.getElementById('np-run-btn').innerHTML = '<span>&#9654;</span> Run Digital Twin Pipeline';
+    }
+  } catch (e) {
+    // transient network error, keep polling
+  }
+}
+
+async function loadJobResults(jobId) {
+  const resp = await fetch(`${BACKEND_URL}/api/patient/${jobId}/results`);
+  const data = await resp.json();
+  currentNewPatientResult = data;
+
+  // Inject into DT_DATA and system prompt context for the query engine
+  injectNewPatientToContext(data);
+
+  // Render results
+  renderNewPatientResults(data);
+
+  // Re-enable button
+  document.getElementById('np-run-btn').disabled = false;
+  document.getElementById('np-run-btn').innerHTML = '<span>&#9654;</span> Run Digital Twin Pipeline';
+}
+
+function injectNewPatientToContext(data) {
+  // Add to sample_patients for query engine access
+  const newEntry = {
+    id: 'NEW',
+    label: data.patient_label,
+    theta_posterior_mean: data.posterior_mean,
+    theta_posterior_std: data.posterior_std,
+    theta_hdi_90: data.posterior_hdi_90,
+    T_obs: data.observations.T_obs,
+    R_obs: data.observations.R_obs,
+    TIE_no_treatment: data.tie_no_treatment,
+    TIE_soc: data.tie_soc,
+    TIE_optimized: data.tie_optimized,
+    optimal_dose: data.optimal_dose,
+    total_dose: data.total_dose,
+    dose_savings_pct: data.dose_savings_pct,
+    risk_tier: data.risk_tier,
+    repolarization: data.repolarization,
+  };
+  DT_DATA.new_patient = newEntry;
+
+  // Add to chat context so query engine knows about this patient
+  const contextMsg = `[SYSTEM: A new patient "${data.patient_label}" has been analyzed. Here are the full results:
+${JSON.stringify(newEntry, null, 2)}
+You can now answer questions about this new patient. Refer to it as "${data.patient_label}" or "the new patient".]`;
+
+  chatHistory.push({ role: 'system', content: contextMsg });
+}
+
+function renderNewPatientResults(data) {
+  const panel = document.getElementById('np-results');
+  panel.style.display = 'block';
+
+  document.getElementById('np-results-title').textContent =
+    `Results — ${data.patient_label} (${data.elapsed_sec}s)`;
+
+  // ── Stat cards ──
+  const tierClass = data.risk_tier === 'Aggressive' ? 'tier-aggressive' :
+                    data.risk_tier === 'Moderate' ? 'tier-moderate' : 'tier-indolent';
+  const tierColor = data.risk_tier === 'Aggressive' ? 'var(--red)' :
+                    data.risk_tier === 'Moderate' ? 'var(--amber)' : 'var(--green)';
+
+  const grid = document.getElementById('np-results-grid');
+  grid.innerHTML = `
+    <div class="np-result-card ${tierClass}">
+      <div class="label">Risk Tier</div>
+      <div class="value" style="color:${tierColor};">${data.risk_tier}</div>
+      <div class="sub">Based on no-treatment TIE</div>
+    </div>
+    <div class="np-result-card">
+      <div class="label">TIE (No Treatment)</div>
+      <div class="value">${data.tie_no_treatment.mean.toFixed(1)}d</div>
+      <div class="sub">CVaR₀.₁₀: ${data.tie_no_treatment.cvar_10.toFixed(1)}d</div>
+    </div>
+    <div class="np-result-card">
+      <div class="label">TIE (SOC)</div>
+      <div class="value">${data.tie_soc.mean.toFixed(1)}d</div>
+      <div class="sub">CVaR₀.₁₀: ${data.tie_soc.cvar_10.toFixed(1)}d</div>
+    </div>
+    <div class="np-result-card">
+      <div class="label">TIE (Optimized)</div>
+      <div class="value" style="color:var(--green);">${data.tie_optimized.mean.toFixed(1)}d</div>
+      <div class="sub">CVaR₀.₁₀: ${data.tie_optimized.cvar_10.toFixed(1)}d</div>
+    </div>
+    <div class="np-result-card">
+      <div class="label">Total Dose Used</div>
+      <div class="value">${data.total_dose.toFixed(1)}</div>
+      <div class="sub">&mu;g/mL of 60 budget (${data.dose_savings_pct}% saved)</div>
+    </div>
+    <div class="np-result-card">
+      <div class="label">Repol. Efficiency Gain</div>
+      <div class="value" style="color:var(--green);">+${(data.repolarization.gain_pct || 0).toFixed(0)}%</div>
+      <div class="sub">Optimized vs SOC</div>
+    </div>
+  `;
+
+  // ── Dose bars ──
+  const doseBars = document.getElementById('np-dose-bars');
+  const maxDose = Math.max(...data.optimal_dose, 1);
+  doseBars.innerHTML = data.optimal_dose.map((d, i) => {
+    const h = Math.max((d / 10) * 100, 4);
+    return `<div class="np-dose-bar" style="height:${h}%;">
+      <span class="dose-val">${d.toFixed(1)}</span>
+    </div>`;
+  }).join('');
+
+  // ── TIE comparison plot ──
+  Plotly.newPlot('np-tie-plot', [
+    {
+      x: ['No Treatment', 'SOC', 'Optimized'],
+      y: [data.tie_no_treatment.mean, data.tie_soc.mean, data.tie_optimized.mean],
+      type: 'bar',
+      marker: { color: ['#94a3b8', '#1a56db', '#059669'] },
+      text: [
+        data.tie_no_treatment.mean.toFixed(1) + 'd',
+        data.tie_soc.mean.toFixed(1) + 'd',
+        data.tie_optimized.mean.toFixed(1) + 'd',
+      ],
+      textposition: 'outside',
+      textfont: { size: 11, family: 'Inter' },
+      error_y: {
+        type: 'data',
+        array: [
+          (data.tie_no_treatment.q95 - data.tie_no_treatment.q05) / 2,
+          (data.tie_soc.q95 - data.tie_soc.q05) / 2,
+          (data.tie_optimized.q95 - data.tie_optimized.q05) / 2,
+        ],
+        visible: true, color: '#94a3b8',
+      },
+    }
+  ], {
+    yaxis: { title: 'Mean TIE (days)', gridcolor: '#e2e8f0' },
+    margin: { t: 10, b: 40, l: 50, r: 10 },
+    plot_bgcolor: 'white', paper_bgcolor: 'white', height: 200,
+  }, { responsive: true, displayModeBar: false });
+
+  // ── Posterior table ──
+  const tbody = document.getElementById('np-posterior-tbody');
+  const paramLabels = { rho: '&rho;', phi: '&phi;', xi: '&xi;', k21: 'k&#8322;&#8321;' };
+  tbody.innerHTML = ['rho', 'phi', 'xi', 'k21'].map(p => {
+    const mean = data.posterior_mean[p];
+    const std = data.posterior_std[p];
+    const hdi = data.posterior_hdi_90[p];
+    return `<tr>
+      <td style="padding:8px 12px;border:1px solid var(--border);font-family:var(--mono);font-weight:600;">${paramLabels[p]}</td>
+      <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);font-family:var(--mono);">${mean.toFixed(4)}</td>
+      <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);font-family:var(--mono);">${std.toFixed(4)}</td>
+      <td style="padding:8px 12px;text-align:center;border:1px solid var(--border);font-family:var(--mono);">[${hdi.low.toFixed(4)}, ${hdi.high.toFixed(4)}]</td>
+    </tr>`;
+  }).join('');
+}
+
+function queryNewPatient(type) {
+  if (!currentNewPatientResult) {
+    alert('Run the pipeline first to get results.');
+    return;
+  }
+  const data = currentNewPatientResult;
+  const label = data.patient_label;
+
+  if (type === 'report') {
+    // Switch to report tab and trigger a report for the new patient
+    switchTab('report');
+    // Select the "patient" report type and generate
+    const reportOutput = document.getElementById('report-output');
+    reportOutput.style.display = 'block';
+    reportOutput.innerHTML = '<div style="text-align:center;padding:40px;"><div class="spinner" style="width:32px;height:32px;border-width:3px;"></div><p style="margin-top:12px;color:var(--text3);">Generating report for new patient via LLM...</p></div>';
+
+    const prompt = `Generate a detailed structured clinical report for a NEW patient ("${label}") analyzed by the tumor-on-chip digital twin.
+
+Complete pipeline results:
+${JSON.stringify(data, null, 2)}
+
+The report MUST include these sections with markdown formatting:
+1. **Report Header** — Patient label, date, institution (Texas A&M MINT Lab)
+2. **Patient Summary** — Observations at days 0/2/5 (T and R values)
+3. **Risk Classification** — ${data.risk_tier} tier with TIE-based justification
+4. **Posterior Parameter Estimates** — Table of rho, phi, xi, k21 with mean, std, 90% HDI
+5. **TIE Prediction** — No treatment vs SOC vs optimized, with uncertainty
+6. **Optimal Dose Schedule** — The 6-week dose vector and total dose used
+7. **Dose Rationale** — Why this schedule was chosen, front-loading explanation
+8. **Repolarization Analysis** — Efficiency comparison with mechanistic explanation
+9. **Prognosis Narrative** — Plain-language escape probability and outlook
+10. **Confidence Assessment** — Parameter certainty and caveats
+
+Compare to cohort averages where relevant. Be precise with numbers.`;
+
+    callLLM([
+      { role: 'system', content: SYSTEM_PROMPT },
+      { role: 'user', content: prompt },
+    ]).then(report => {
+      reportOutput.innerHTML = typeof marked !== 'undefined' ? marked.parse(report) : report;
+    }).catch(e => {
+      reportOutput.innerHTML = `<p style="color:var(--red);"><strong>Error:</strong> ${e.message}</p>`;
+    });
+    return;
+  }
+
+  // Switch to query tab and ask a question
+  switchTab('query');
+  let question;
+  if (type === 'risk') {
+    question = `What is the risk profile of the new patient "${label}"? Classify the risk tier, explain why, and compare to the 100-patient cohort.`;
+  } else if (type === 'dose') {
+    question = `Explain the optimized dose schedule for the new patient "${label}". Why was this specific front-loading pattern chosen? How does repolarization efficiency compare to SOC?`;
+  }
+  document.getElementById('chat-input').value = question;
+  sendQuery();
+}
+
+// ── Auto-resize textarea ──
+document.addEventListener('DOMContentLoaded', () => {
+  const textarea = document.getElementById('chat-input');
+  textarea.addEventListener('input', () => {
+    textarea.style.height = 'auto';
+    textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+  });
+  populatePatientSelect();
+  initKB();
+  initPlots();
+});
+</script>
+</body>
+</html>
