@@ -78,6 +78,8 @@ interval coverage).
 
 ## Interactive decision-support portal
 
+![Portal demo](docs/portal_demo.gif)
+
 A local research portal wraps the pipeline in a FastAPI backend (`dt_backend.py`) serving a
 single-page dashboard (`dt_portal.html`):
 
